@@ -1,0 +1,74 @@
+/**
+ * 制作実績データ定義（file:// 直開き対応のため JS 配列として管理）
+ *
+ * @typedef {Object} WorkMedia
+ * @property {string} [thumbnail] - ローカル画像パス（例: "assets/work1.png"）
+ * @property {string} [video] - ローカル動画パス（例: "assets/work1.mp4"）
+ *
+ * @typedef {Object} WorkLink
+ * @property {string} label - リンク表示名（例: "GitHub", "YouTube"）
+ * @property {string} url - 遷移先 URL
+ *
+ * @typedef {Object} WorkItem
+ * @property {string} id - 一意識別子
+ * @property {string} title - 作品タイトル
+ * @property {string} summary - 一覧カード用の短い概要（1〜2文）
+ * @property {string[]} tech - 使用技術一覧
+ * @property {string} period - 制作期間
+ * @property {string} teamSize - 制作体制・人数
+ * @property {string} role - 担当箇所
+ * @property {string} [origin] - 制作背景・動機・こだわり
+ * @property {string[]} highlights - 技術的な工夫点・課題解決（箇条書き）
+ * @property {WorkMedia} [media] - 画像・動画パス（未設定時は非表示）
+ * @property {WorkLink[]} [links] - 関連リンク（未設定時は非表示）
+ */
+
+/** @type {WorkItem[]} */
+const WORKS = [
+  {
+    id: "easly-engine",
+    title: "EaslyEngine(イージリーエンジン)",
+    summary: "C++17 と DirectX 11 でゼロから開発した自作 3D ゲームエンジン。Deferred Shading、Compute Shader による GPGPU、空間ごとに画風を切り替える WorldStyle、手触り演出を一括制御する Juice システムを備えています。",
+    tech: ["C++17", "DirectX 11", "HLSL", "Compute Shader", "C# (.NET hostfxr)", "Lua / sol2", "Dear ImGui", "FMOD", "Assimp"],
+    period: "2026.06 - 現在（約6ヶ月）",
+    teamSize: "個人制作",
+    role: "エンジン設計・レンダリング・GPGPU・視覚演出・スクリプト基盤・エディタUI 全般",
+    origin: "ImGui でのツール制作をきっかけに自作エンジン開発を始め、「初心者でも完成度の高いゲームを作れる環境」を目指しました。TGS で多くの作品に触れる中で、完成度には『世界観の統一』と『手触りの良さ』が不可欠だと感じ、画風を空間単位で統一できる「WorldStyle」と、コード 1 行で演出を呼べる「Juice システム」を実装しました。さらに表現の幅を広げるため、マテリアル単位でライティングを切り替えられる描画パイプラインへと発展させています。",
+    highlights: [
+      "Deferred Shading とマルチ・ライティングモデル：G-Buffer に Lighting ID をパックし、Lambert / Toon / Blinn-Phong / Oren-Nayar 等をマテリアル単位で動的に切り替え可能に実装",
+      "WorldStyle（統合 PostFX＆空間ブレンド）：SceneRT → Bloom → PostFX（Fog / Outline / ToneMap / Grading / Vignette）のパイプラインを構築し、Box / Sphere ボリュームの優先度・フェード距離に応じて世界の画風を滑らかに切り替え",
+      "視覚効果ジュース（ImpactSystem / JuiceStudio）：ヒットストップ・スローモーション・カメラシェイク / FOV / ロール・画面フラッシュ / 伸縮・放射ブラー・集中線・Squash & Stretch・振動 / SE をプリセットで一括発火し、Lua や専用 ImGui ツールから制御可能に実装",
+      "タイムライン＆カットシーンエディタ（TimelineComponent / TimelineStudio）：Unity Timeline 風のシーケンサーを自作。シネマティックカメラ・Transform 補間・Animation・Audio・VFX・Juice 演出など 13 種のトラックをフレーム単位で制御し、プレビュー終了時のスナップショット状態復元にも対応",
+      "Compute Shader による GPGPU 高速化：空間ハッシュと GPU Prefix Sum を用いた 10万体規模の GPU Boids シミュレーション、GPU パーティクル、GPU 視体積カリングを実装",
+      "ポストプロセス＆アンチエイリアシング：SSAO、Bloom、SMAA、TAA、デプスシャドウ等の描画パイプラインを構築",
+      "マルチスクリプト基盤（C# / Lua）：.NET hostfxr を用いた C# ランタイム組み込み（UserScripts.dll の動的リロード・リフレクションによるインスペクター連携）と Lua (sol2) バインディングの両方に対応",
+      "データ指向設計 (ECS-Lite) と空間分割コリジョン：ComponentPool による連続メモリ配置でキャッシュ効率を高め、空間グリッドで衝突判定のブロードフェーズを高速化",
+      "ImGui エディタ＆ホットリロード：ドッキング UI・3D ギズモ・JSON シーン保存に加え、HLSL シェーダー・Lua・C# アセンブリのリアルタイム再読み込みに対応"
+    ],
+    media: {
+      thumbnail: "",
+      video: ""
+    },
+    links: [
+      { label: "GitHub (amecomi)", url: "https://github.com/muramatsu-hidetoshi/DX11_Solo/tree/amecomi" }
+    ]
+  },
+  {
+    id: "work-2",
+    title: "【雛形】3D アクションゲーム",
+    summary: "チーム制作でグラフィックス・シェーダー周りを担当した作品の雛形データです。",
+    tech: ["C++", "Unreal Engine 5", "HLSL"],
+    period: "2025.08 - 2025.11（4ヶ月）",
+    teamSize: "チーム制作（5名）",
+    role: "ポストプロセス・エフェクト用カスタムシェーダー担当",
+    highlights: [
+      "被弾時・回避時のポストプロセスマテリアル実装と負荷計測",
+      "カスタムパスを用いたアウトライン描画の最適化"
+    ],
+    media: {
+      thumbnail: "",
+      video: ""
+    },
+    links: []
+  }
+];

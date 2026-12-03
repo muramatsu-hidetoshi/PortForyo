@@ -4,6 +4,7 @@ Thumbs.db
 desktop.ini
 
 # Editor / IDE
+.vs/
 .vscode/
 .idea/
 *.swp

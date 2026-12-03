@@ -1,57 +1,194 @@
-const DEBUG_WORKS = [
-  {
-    id: "work-1",
-    title: "[DEBUG] Work 01: DirectX 12 Renderer",
-    tech: "C++ / DirectX 12 / HLSL",
-    summary: "[DEBUG] 一覧用の短い説明テキストです。",
-    detail: "[DEBUG] 詳細表示テキスト：担当箇所・技術的な工夫点・課題解決などをここに記述します。"
-  },
-  {
-    id: "work-2",
-    title: "[DEBUG] Work 02: 3D Action Game",
-    tech: "C++ / Unreal Engine 5",
-    summary: "[DEBUG] 2つ目の制作実績デバッグ項目です。",
-    detail: "[DEBUG] 詳細表示テキスト：動画や画像、使用技術の詳細をここに追加できます。"
-  }
-];
+
+const profileName = document.getElementById("profile-name");
+const profileRole = document.getElementById("profile-role");
+const profileBio = document.getElementById("profile-bio");
+const skillsSection = document.getElementById("skills");
+const skillsList = document.getElementById("skills-list");
+const historySection = document.getElementById("history");
+const historyList = document.getElementById("history-list");
 
 const listEl = document.getElementById("works-list");
 const detailSection = document.getElementById("work-detail");
 const detailTitle = document.getElementById("detail-title");
-const detailTech = document.getElementById("detail-tech");
-const detailDesc = document.getElementById("detail-desc");
+const detailMeta = document.getElementById("detail-meta");
+const detailSummary = document.getElementById("detail-summary");
+const detailOriginWrap = document.getElementById("detail-origin-wrap");
+const detailOrigin = document.getElementById("detail-origin");
+const detailMedia = document.getElementById("detail-media");
+const detailHighlightsWrap = document.getElementById("detail-highlights-wrap");
+const detailHighlights = document.getElementById("detail-highlights");
+const detailLinksWrap = document.getElementById("detail-links-wrap");
+const detailLinks = document.getElementById("detail-links");
 const closeBtn = document.getElementById("close-detail");
 
+/**
+ * テキスト付きの段落要素を生成する
+ * @param {string} text
+ * @returns {HTMLParagraphElement}
+ */
+function createTextParagraph(text) {
+  const p = document.createElement("p");
+  p.textContent = text;
+  return p;
+}
+
+/**
+ * http(s) または安全な相対パスかどうかを判定する
+ * @param {unknown} rawUrl
+ * @returns {boolean}
+ */
+function isSafeUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return false;
+  if (/^https?:\/\//i.test(trimmed)) return true;
+  return !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed);
+}
+
+/**
+ * 実績一覧を描画する
+ */
 function renderWorks() {
   listEl.textContent = "";
 
-  DEBUG_WORKS.forEach((work) => {
+  const worksList = typeof WORKS !== "undefined" && Array.isArray(WORKS) ? WORKS : [];
+  if (worksList.length === 0) {
+    listEl.appendChild(createTextParagraph("制作実績が登録されていません。"));
+    return;
+  }
+
+  worksList.forEach((work) => {
     const item = document.createElement("div");
     item.className = "work-item";
 
     const title = document.createElement("h3");
-    title.textContent = work.title;
+    title.textContent = work.title || "無題の作品";
 
-    const tech = document.createElement("p");
-    tech.textContent = `[DEBUG] Tech: ${work.tech}`;
+    const techText = Array.isArray(work.tech) && work.tech.length > 0
+      ? `使用技術: ${work.tech.join(" / ")}`
+      : "";
+    const metaParts = [work.period, work.teamSize].filter(Boolean);
+    const metaText = metaParts.join(" | ");
 
-    const summary = document.createElement("p");
-    summary.textContent = work.summary;
+    const summary = createTextParagraph(work.summary || "");
 
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = "[DEBUG] 詳細を表示";
+    btn.textContent = "詳細を見る";
     btn.addEventListener("click", () => showDetail(work));
 
-    item.append(title, tech, summary, btn);
+    item.appendChild(title);
+    if (techText) item.appendChild(createTextParagraph(techText));
+    if (metaText) item.appendChild(createTextParagraph(metaText));
+    item.append(summary, btn);
     listEl.appendChild(item);
   });
 }
 
+/**
+ * 詳細パネルのメディア領域を描画する（未設定・読込失敗時は非表示）
+ * @param {WorkItem} work
+ */
+function renderDetailMedia(work) {
+  detailMedia.textContent = "";
+  const media = work.media || {};
+
+  const hideIfEmpty = () => {
+    if (detailMedia.childElementCount === 0) {
+      detailMedia.hidden = true;
+    }
+  };
+
+  if (isSafeUrl(media.video)) {
+    const video = document.createElement("video");
+    video.src = media.video.trim();
+    video.controls = true;
+    video.preload = "metadata";
+    video.addEventListener("error", () => {
+      video.remove();
+      hideIfEmpty();
+    });
+    detailMedia.appendChild(video);
+  }
+
+  if (isSafeUrl(media.thumbnail)) {
+    const img = document.createElement("img");
+    img.src = media.thumbnail.trim();
+    img.alt = work.title ? `${work.title} のスクリーンショット` : "制作実績画像";
+    img.addEventListener("error", () => {
+      img.remove();
+      hideIfEmpty();
+    });
+    detailMedia.appendChild(img);
+  }
+
+  detailMedia.hidden = detailMedia.childElementCount === 0;
+}
+
+/**
+ * 詳細パネルの技術的工夫点リストを描画する
+ * @param {string[] | undefined} highlights
+ */
+function renderDetailHighlights(highlights) {
+  detailHighlights.textContent = "";
+  const items = Array.isArray(highlights) ? highlights.filter(Boolean) : [];
+  items.forEach((text) => {
+    const li = document.createElement("li");
+    li.textContent = text;
+    detailHighlights.appendChild(li);
+  });
+  detailHighlightsWrap.hidden = items.length === 0;
+}
+
+/**
+ * 詳細パネルの関連リンクを描画する
+ * @param {WorkLink[] | undefined} links
+ */
+function renderDetailLinks(links) {
+  detailLinks.textContent = "";
+  const validLinks = Array.isArray(links)
+    ? links.filter((link) => link && isSafeUrl(link.url))
+    : [];
+
+  validLinks.forEach((link) => {
+    const a = document.createElement("a");
+    a.href = link.url.trim();
+    a.textContent = link.label || link.url.trim();
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    detailLinks.appendChild(a);
+  });
+
+  detailLinksWrap.hidden = validLinks.length === 0;
+}
+
+/**
+ * 選択した実績の詳細を表示する
+ * @param {WorkItem} work
+ */
 function showDetail(work) {
-  detailTitle.textContent = work.title;
-  detailTech.textContent = `[DEBUG] Tech: ${work.tech}`;
-  detailDesc.textContent = work.detail;
+  detailTitle.textContent = work.title || "無題の作品";
+
+  detailMeta.textContent = "";
+  if (Array.isArray(work.tech) && work.tech.length > 0) {
+    detailMeta.appendChild(createTextParagraph(`使用技術: ${work.tech.join(" / ")}`));
+  }
+  const periodAndTeam = [work.period, work.teamSize].filter(Boolean).join(" | ");
+  if (periodAndTeam) {
+    detailMeta.appendChild(createTextParagraph(`制作期間・体制: ${periodAndTeam}`));
+  }
+  if (work.role) {
+    detailMeta.appendChild(createTextParagraph(`担当箇所: ${work.role}`));
+  }
+
+  detailSummary.textContent = work.summary || "";
+  detailOrigin.textContent = work.origin || "";
+  detailOriginWrap.hidden = !work.origin;
+  renderDetailMedia(work);
+  renderDetailHighlights(work.highlights);
+  renderDetailLinks(work.links);
+
   detailSection.hidden = false;
   detailSection.scrollIntoView({ behavior: "smooth" });
 }
@@ -60,4 +197,76 @@ closeBtn.addEventListener("click", () => {
   detailSection.hidden = true;
 });
 
+/**
+ * スキル一覧を描画する
+ * @param {SkillGroup[] | undefined} skills
+ */
+function renderSkills(skills) {
+  skillsList.textContent = "";
+  const validGroups = Array.isArray(skills)
+    ? skills.filter((g) => g && g.category && Array.isArray(g.items) && g.items.length > 0)
+    : [];
+
+  validGroups.forEach((group) => {
+    const wrap = document.createElement("div");
+    wrap.className = "skill-group";
+
+    const heading = document.createElement("h3");
+    heading.textContent = group.category;
+
+    wrap.append(heading, createTextParagraph(group.items.join(" / ")));
+    skillsList.appendChild(wrap);
+  });
+
+  skillsSection.hidden = validGroups.length === 0;
+  const skillsNavLink = document.querySelector('.page-nav a[href="#skills"]');
+  if (skillsNavLink) skillsNavLink.hidden = skillsSection.hidden;
+}
+
+/**
+ * 経歴・受賞歴・資格を描画する
+ * @param {HistoryItem[] | undefined} history
+ */
+function renderHistory(history) {
+  historyList.textContent = "";
+  const validItems = Array.isArray(history)
+    ? history.filter((item) => item && (item.period || item.title))
+    : [];
+
+  validItems.forEach((item) => {
+    const li = document.createElement("li");
+    const heading = [item.period, item.title].filter(Boolean).join(" : ");
+    li.appendChild(createTextParagraph(heading));
+    if (item.detail) {
+      li.appendChild(createTextParagraph(item.detail));
+    }
+    historyList.appendChild(li);
+  });
+
+  historySection.hidden = validItems.length === 0;
+  const historyNavLink = document.querySelector('.page-nav a[href="#history"]');
+  if (historyNavLink) historyNavLink.hidden = historySection.hidden;
+}
+
+/**
+ * プロフィール・スキル・経歴を描画する
+ */
+function renderProfile() {
+  if (typeof PROFILE === "undefined" || !PROFILE) {
+    skillsSection.hidden = true;
+    historySection.hidden = true;
+    return;
+  }
+
+  if (PROFILE.name) profileName.textContent = PROFILE.name;
+  if (PROFILE.role) profileRole.textContent = PROFILE.role;
+
+  profileBio.textContent = PROFILE.bio || "";
+  profileBio.hidden = !PROFILE.bio;
+
+  renderSkills(PROFILE.skills);
+  renderHistory(PROFILE.history);
+}
+
+renderProfile();
 renderWorks();

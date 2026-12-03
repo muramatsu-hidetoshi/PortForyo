@@ -197,6 +197,52 @@ closeBtn.addEventListener("click", () => {
   detailSection.hidden = true;
 });
 
+const SKILL_ICON_MAP = {
+  "c++": { type: "devicon", className: "devicon-cplusplus-plain colored" },
+  "c#": { type: "devicon", className: "devicon-csharp-plain colored" },
+  "python": { type: "devicon", className: "devicon-python-plain colored" },
+  "javascript": { type: "devicon", className: "devicon-javascript-plain colored" },
+  "google apps script": { type: "img", src: "2965300.svg" },
+  "unreal engine 5": { type: "devicon", className: "devicon-unrealengine-original" },
+  "unity": { type: "devicon", className: "devicon-unity-plain" },
+  "microsoft visual studio": { type: "devicon", className: "devicon-visualstudio-plain colored" },
+  "git / github": { type: "devicon", className: "devicon-git-plain colored" },
+  "lua": { type: "devicon", className: "devicon-lua-plain colored" }
+};
+
+/**
+ * アイコン付きのスキルバッジ要素を生成する
+ * @param {string} name
+ * @returns {HTMLSpanElement}
+ */
+function createSkillBadge(name) {
+  const badge = document.createElement("span");
+  badge.className = "skill-badge";
+
+  const key = name.trim().toLowerCase();
+  const iconSpec = SKILL_ICON_MAP[key];
+
+  if (iconSpec && iconSpec.type === "devicon") {
+    const icon = document.createElement("i");
+    icon.className = `skill-icon ${iconSpec.className}`;
+    icon.setAttribute("aria-hidden", "true");
+    badge.appendChild(icon);
+  } else if (iconSpec && iconSpec.type === "img" && isSafeUrl(iconSpec.src)) {
+    const img = document.createElement("img");
+    img.src = iconSpec.src;
+    img.alt = "";
+    img.className = "skill-icon-img";
+    img.addEventListener("error", () => img.remove());
+    badge.appendChild(img);
+  }
+
+  const label = document.createElement("span");
+  label.textContent = name;
+  badge.appendChild(label);
+
+  return badge;
+}
+
 /**
  * スキル一覧を描画する
  * @param {SkillGroup[] | undefined} skills
@@ -214,7 +260,13 @@ function renderSkills(skills) {
     const heading = document.createElement("h3");
     heading.textContent = group.category;
 
-    wrap.append(heading, createTextParagraph(group.items.join(" / ")));
+    const badges = document.createElement("div");
+    badges.className = "skill-badges";
+    group.items.forEach((item) => {
+      if (item) badges.appendChild(createSkillBadge(item));
+    });
+
+    wrap.append(heading, badges);
     skillsList.appendChild(wrap);
   });
 

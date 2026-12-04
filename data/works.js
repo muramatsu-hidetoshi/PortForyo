@@ -76,12 +76,12 @@ const WORKS = [
       "Dear ImGui",
       "ImGuizmo",
       "Assimp",
-      "nlohmann/json"
+      "JSON (nlohmann)"
     ],
-    period: "制作期間（要記入）",
-    teamSize: "個人制作（要確認）",
+    period: "約1ヶ月",
+    teamSize: "個人制作",
     role: "レンダリングパイプライン設計・シェーダー実装・エディタ基盤開発 全般",
-    origin: "物理ベースレンダリング（PBR）と 2.5D セルルック表現をリアルタイムに組み合わせ、各種ライティング・シャドウ・ポストプロセス技術を比較検証するための実験サンドボックスとして開発しました。",
+    origin: "自作エンジン「EaslyEngine」で感じていた PBR 表現の違和感をきっかけに、描画パイプラインを見直して正しい PBR を一から構築し直した上で、各種ライトやポストプロセスが実際どう見えるのかを確かめたくて開発しました。また、CEDEC 2024 の講演資料『セルルックとPBRの融合表現 ～ 技術研究：UE5でセルルックとPBRを既存技術で融合させて新しいLookを表現してみた』を読んで面白そうだと感じ、PBR と 2.5D セルルックの融合も取り入れています。任意の 3D モデルを読み込んで 2.5D の階調段階を調整できるほか、複数ライトのシャドウやシャドウ連動ボリュメトリックフォグを組み込み、デバッグビューやクラスター負荷のヒートマップ可視化によって見た目と負荷を確認できる環境を目指しました。",
     highlights: [
       "10 パス構成の Deferred レンダリングパイプライン：Shadow → G-Buffer (MRT 4枚) → SSAO → Lighting → SSR → VolumetricFog → EdgeRim → Bloom → ToneMap → SMAA を構築",
       "Clustered Shading & Frustum Culling：Compute Shader で 16×9×24（3,456 クラスター）の対数深度 AABB とライトインデックスを構築（最大 256 灯・ヒートマップ可視化対応）。Gribb-Hartmann 法による視錐台カリングも実装",

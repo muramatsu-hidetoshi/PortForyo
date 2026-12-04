@@ -392,22 +392,7 @@ button:active {
   animation: comicSnap 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* 4. Terminal: 瞬間グリッチ点滅 ＋ 走査線 ＋ '>' カーソル */
-@keyframes terminalFlicker {
-  0% {
-    opacity: 0.7;
-  }
-  35% {
-    opacity: 1;
-  }
-  65% {
-    opacity: 0.78;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
+/* 4. Terminal: 走査線 ＋ '>' カーソル */
 :root[data-world-style="terminal"] .work-item::after {
   inset: 0;
   z-index: 2;
@@ -419,10 +404,6 @@ button:active {
     transparent 4px
   );
   transition: opacity 0.2s ease;
-}
-
-:root[data-world-style="terminal"] .work-item:hover {
-  animation: terminalFlicker 0.24s steps(2, end);
 }
 
 :root[data-world-style="terminal"] .work-item:hover::after {
@@ -570,12 +551,6 @@ button:active {
   border-radius: var(--radius);
   font-size: 0.9rem;
   font-weight: 500;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
-}
-
-.skill-badge:hover {
-  transform: translateY(-2px) scale(1.04);
-  border-color: var(--accent);
 }
 
 .skill-icon {

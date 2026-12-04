@@ -11,7 +11,7 @@
 - [ ] **Phase 1: 自己開示の拡充（後回し）** — `PROFILE.name` の本名/ハンドル化、SNS/GitHub/連絡先リンク（`links`）の追加（※手元にリンク準備後に着手）
 - [x] **Phase 2: 画像・映像メディア対応（完了）** — `assets/works/` 整理、`EaslyEngine` のサムネイル＆紹介動画反映、YouTube 埋め込み・ギャラリー・拡大ライトボックス実装済み（※`LightingSimulation` の画像/動画は素材用意後に追加）
 - [x] **Phase 3: デザイン・UI/UX 刷新（完了）** — WorldStyle 4 種切替（Studio / Engine Dark / Comic / Terminal）、スタイル連動ホバー演出、四角基調デザイン、詳細モーダル化、余白・行間調整済み
-- [ ] **Phase 4: 公開品質仕上げ（計画済み・未実装）** — キャッシュ対策（`?v=`）、OGP / SVG ファビコン設定、最終確認
+- [x] **Phase 4: 公開品質仕上げ（完了）** — キャッシュ対策（`?v=20261204`）、OGP / Twitter Card 設定、`M`・`H` モチーフ SVG ファビコン追加済み
 
 ---
 

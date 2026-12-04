@@ -1,9 +1,11 @@
 /**
  * プロフィール・スキル・経歴データ定義（file:// 直開き対応のため JS オブジェクトとして管理）
  *
+ * @typedef {string | { name: string, period?: string }} SkillEntry
+ *
  * @typedef {Object} SkillGroup
  * @property {string} category - スキルカテゴリ名（例: "言語", "グラフィックス API"）
- * @property {string[]} items - スキル名の配列
+ * @property {SkillEntry[]} items - スキル名（または { name, period }）の配列
  *
  * @typedef {Object} HistoryItem
  * @property {string} period - 年月・期間（例: "2024.04 - 現在"）
@@ -26,7 +28,14 @@ const PROFILE = {
   skills: [
     {
       category: "言語",
-      items: ["C++", "C#", "HLSL","Python","JavaScript","Google Apps Script"]
+      items: [
+        { name: "C++", period: "3年" },
+        { name: "C#", period: "3年" },
+        { name: "HLSL", period: "2年" },
+        { name: "Python", period: "半年未満" },
+        { name: "JavaScript", period: "半年未満" },
+        { name: "Google Apps Script", period: "1か月" }
+      ]
     },
     {
       category: "グラフィックス API / ライブラリ",
@@ -50,12 +59,12 @@ const PROFILE = {
     },
     {
       period: "2024.8",
-      title: "CGアーツエンジニア 合格",
+      title: "CGアーツエンジニア エキスパート 合格",
       detail: ""
     },
     {
      period: "2025.8",
-     title: "CGアーツクリエイター 合格",
+     title: "CGアーツクリエイター エキスパート 合格",
      detail: ""
     }
   ]

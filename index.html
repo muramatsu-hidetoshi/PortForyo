@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-world-style="studio">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,26 +15,35 @@
     <h1 id="profile-name">Portfolio</h1>
     <p id="profile-role" class="profile-role">Game / Graphics Programmer</p>
     <p id="profile-bio" class="profile-bio"></p>
-    <nav class="page-nav" aria-label="ページ内目次">
-      <a href="#works">Works</a>
-      <a href="#skills">Skills</a>
-      <a href="#history">History</a>
-    </nav>
+    <div class="header-bottom">
+      <nav class="page-nav" aria-label="ページ内目次">
+        <a href="#works">Works</a>
+        <a href="#skills">Skills</a>
+        <a href="#history">History</a>
+      </nav>
+      <div class="world-style-switcher" role="group" aria-label="WorldStyle 切り替え">
+        <span class="world-style-label">WorldStyle:</span>
+        <button type="button" class="style-btn" data-style-target="studio" aria-pressed="true">Studio</button>
+        <button type="button" class="style-btn" data-style-target="dark" aria-pressed="false">Engine Dark</button>
+        <button type="button" class="style-btn" data-style-target="comic" aria-pressed="false">Comic / Toon</button>
+        <button type="button" class="style-btn" data-style-target="terminal" aria-pressed="false">Terminal</button>
+      </div>
+    </div>
   </header>
 
   <main>
     <section id="works" class="section">
-      <h2 class="section-title">Works</h2>
+      <h2 class="section-title" data-index="01 //">Works</h2>
       <div id="works-list" class="works-grid">読み込み中...</div>
     </section>
 
     <section id="skills" class="section">
-      <h2 class="section-title">Skills</h2>
+      <h2 class="section-title" data-index="02 //">Skills</h2>
       <div id="skills-list" class="skills-grid"></div>
     </section>
 
     <section id="history" class="section">
-      <h2 class="section-title">History</h2>
+      <h2 class="section-title" data-index="03 //">History</h2>
       <ul id="history-list" class="history-list"></ul>
     </section>
   </main>

@@ -188,6 +188,11 @@ function renderWorks() {
   worksList.forEach((work) => {
     const item = document.createElement("div");
     item.className = "work-item";
+    item.addEventListener("pointermove", (e) => {
+      const rect = item.getBoundingClientRect();
+      item.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+      item.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+    });
 
     const thumb = createWorkThumbnail(work);
     thumb.addEventListener("click", () => showDetail(work));
@@ -424,11 +429,15 @@ const SKILL_ICON_MAP = {
 };
 
 /**
- * アイコン付きのスキルバッジ要素を生成する
- * @param {string} name
- * @returns {HTMLSpanElement}
+ * アイコン・経験年数付きのスキルバッジ要素を生成する
+ * @param {SkillEntry} entry
+ * @returns {HTMLSpanElement | null}
  */
-function createSkillBadge(name) {
+function createSkillBadge(entry) {
+  const name = typeof entry === "string" ? entry : (entry && entry.name ? entry.name : "");
+  const period = typeof entry === "object" && entry && entry.period ? entry.period : "";
+  if (!name) return null;
+
   const badge = document.createElement("span");
   badge.className = "skill-badge";
 
@@ -453,6 +462,13 @@ function createSkillBadge(name) {
   label.textContent = name;
   badge.appendChild(label);
 
+  if (period) {
+    const periodSpan = document.createElement("span");
+    periodSpan.className = "skill-period";
+    periodSpan.textContent = period;
+    badge.appendChild(periodSpan);
+  }
+
   return badge;
 }
 
@@ -476,7 +492,8 @@ function renderSkills(skills) {
     const badges = document.createElement("div");
     badges.className = "skill-badges";
     group.items.forEach((item) => {
-      if (item) badges.appendChild(createSkillBadge(item));
+      const badge = createSkillBadge(item);
+      if (badge) badges.appendChild(badge);
     });
 
     wrap.append(heading, badges);
@@ -537,5 +554,49 @@ function renderProfile() {
   renderHistory(PROFILE.history);
 }
 
+const WORLD_STYLE_KEY = "portfolio_world_style";
+const VALID_WORLD_STYLES = new Set(["studio", "dark", "comic", "terminal"]);
+
+/**
+ * サイト全体の WorldStyle（テーマ・画風）を切り替える
+ * @param {string} styleName
+ */
+function setWorldStyle(styleName) {
+  const target = VALID_WORLD_STYLES.has(styleName) ? styleName : "studio";
+  document.documentElement.dataset.worldStyle = target;
+
+  document.querySelectorAll(".style-btn").forEach((btn) => {
+    const isActive = btn.dataset.styleTarget === target;
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+
+  try {
+    localStorage.setItem(WORLD_STYLE_KEY, target);
+  } catch (_) {
+    // file:// 環境等でストレージが制限されている場合は無視する
+  }
+}
+
+/**
+ * WorldStyle 切替ボタンと保存済みスタイルを初期化する
+ */
+function initWorldStyle() {
+  let saved = "studio";
+  try {
+    saved = localStorage.getItem(WORLD_STYLE_KEY) || "studio";
+  } catch (_) {
+    saved = "studio";
+  }
+
+  setWorldStyle(saved);
+
+  document.querySelectorAll(".style-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setWorldStyle(btn.dataset.styleTarget || "studio");
+    });
+  });
+}
+
+initWorldStyle();
 renderProfile();
 renderWorks();

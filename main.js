@@ -20,6 +20,11 @@ const detailHighlights = document.getElementById("detail-highlights");
 const detailLinksWrap = document.getElementById("detail-links-wrap");
 const detailLinks = document.getElementById("detail-links");
 const closeBtn = document.getElementById("close-detail");
+const closeBtnTop = document.getElementById("close-detail-top");
+const lightbox = document.getElementById("media-lightbox");
+const lightboxImg = document.getElementById("lightbox-img");
+const lightboxCaption = document.getElementById("lightbox-caption");
+const lightboxClose = document.getElementById("lightbox-close");
 
 /**
  * テキスト付きの段落要素を生成する
@@ -47,6 +52,128 @@ function isSafeUrl(rawUrl) {
 }
 
 /**
+ * YouTube URL から動画 ID を抽出する（非該当時は null）
+ * @param {string} url
+ * @returns {string | null}
+ */
+function extractYouTubeId(url) {
+  const match = url.trim().match(
+    /^https?:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  );
+  return match ? match[1] : null;
+}
+
+/**
+ * 拡大表示ライトボックスを開く
+ * @param {string} src
+ * @param {string} alt
+ * @param {string} [caption]
+ */
+function openLightbox(src, alt, caption) {
+  if (!lightbox || !lightboxImg) return;
+  lightboxImg.src = src;
+  lightboxImg.alt = alt || "";
+  if (lightboxCaption) {
+    lightboxCaption.textContent = caption || "";
+    lightboxCaption.hidden = !caption;
+  }
+  lightbox.hidden = false;
+}
+
+/**
+ * 拡大表示ライトボックスを閉じる
+ */
+function closeLightbox() {
+  if (!lightbox || !lightboxImg) return;
+  lightbox.hidden = true;
+  lightboxImg.src = "";
+}
+
+if (lightboxClose) {
+  lightboxClose.addEventListener("click", closeLightbox);
+}
+if (lightbox) {
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (lightbox && !lightbox.hidden) {
+    closeLightbox();
+    return;
+  }
+  if (detailSection && !detailSection.hidden) {
+    closeDetail();
+  }
+});
+
+/**
+ * 技術タグのバッジ群を生成する（maxCount 指定時は超過分を +N で表示）
+ * @param {string[] | undefined} techList
+ * @param {number} [maxCount]
+ * @returns {HTMLDivElement | null}
+ */
+function createTechBadges(techList, maxCount) {
+  const items = Array.isArray(techList) ? techList.filter(Boolean) : [];
+  if (items.length === 0) return null;
+
+  const wrap = document.createElement("div");
+  wrap.className = "tech-badges";
+
+  const visible = typeof maxCount === "number" && maxCount > 0 ? items.slice(0, maxCount) : items;
+  visible.forEach((tech) => {
+    const badge = document.createElement("span");
+    badge.className = "tech-badge";
+    badge.textContent = tech;
+    wrap.appendChild(badge);
+  });
+
+  if (visible.length < items.length) {
+    const more = document.createElement("span");
+    more.className = "tech-badge tech-badge-more";
+    more.textContent = `+${items.length - visible.length}`;
+    wrap.appendChild(more);
+  }
+
+  return wrap;
+}
+
+/**
+ * 一覧カード用のサムネイル枠（未設定・読込失敗時はプレースホルダ）を生成する
+ * @param {WorkItem} work
+ * @returns {HTMLDivElement}
+ */
+function createWorkThumbnail(work) {
+  const wrap = document.createElement("div");
+  wrap.className = "work-thumb";
+
+  const showPlaceholder = () => {
+    wrap.textContent = "";
+    const placeholder = document.createElement("div");
+    placeholder.className = "work-thumb-placeholder";
+    const label = document.createElement("span");
+    label.textContent = "Screenshot Coming Soon";
+    placeholder.appendChild(label);
+    wrap.appendChild(placeholder);
+  };
+
+  const thumbPath = work.media && work.media.thumbnail;
+  if (isSafeUrl(thumbPath)) {
+    const img = document.createElement("img");
+    img.src = thumbPath.trim();
+    img.alt = work.title ? `${work.title} のサムネイル` : "作品サムネイル";
+    img.loading = "lazy";
+    img.addEventListener("error", showPlaceholder);
+    wrap.appendChild(img);
+  } else {
+    showPlaceholder();
+  }
+
+  return wrap;
+}
+
+/**
  * 実績一覧を描画する
  */
 function renderWorks() {
@@ -62,28 +189,74 @@ function renderWorks() {
     const item = document.createElement("div");
     item.className = "work-item";
 
+    const thumb = createWorkThumbnail(work);
+    thumb.addEventListener("click", () => showDetail(work));
+
     const title = document.createElement("h3");
+    title.className = "work-title";
     title.textContent = work.title || "無題の作品";
 
-    const techText = Array.isArray(work.tech) && work.tech.length > 0
-      ? `使用技術: ${work.tech.join(" / ")}`
-      : "";
     const metaParts = [work.period, work.teamSize].filter(Boolean);
     const metaText = metaParts.join(" | ");
 
     const summary = createTextParagraph(work.summary || "");
+    summary.className = "work-summary";
 
+    const techBadges = createTechBadges(work.tech, 5);
+
+    const actions = document.createElement("div");
+    actions.className = "work-card-actions";
     const btn = document.createElement("button");
     btn.type = "button";
+    btn.className = "btn-primary";
     btn.textContent = "詳細を見る";
     btn.addEventListener("click", () => showDetail(work));
+    actions.appendChild(btn);
 
-    item.appendChild(title);
-    if (techText) item.appendChild(createTextParagraph(techText));
-    if (metaText) item.appendChild(createTextParagraph(metaText));
-    item.append(summary, btn);
+    item.append(thumb, title);
+    if (metaText) {
+      const metaP = createTextParagraph(metaText);
+      metaP.className = "work-meta-line";
+      item.appendChild(metaP);
+    }
+    item.appendChild(summary);
+    if (techBadges) item.appendChild(techBadges);
+    item.appendChild(actions);
     listEl.appendChild(item);
   });
+}
+
+/**
+ * クリック拡大可能な画像 figure を生成する
+ * @param {string} src
+ * @param {string} alt
+ * @param {string} [caption]
+ * @param {() => void} [onError]
+ * @returns {HTMLElement}
+ */
+function createClickableFigure(src, alt, caption, onError) {
+  const figure = document.createElement("figure");
+  figure.className = "gallery-item";
+
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = alt;
+  img.loading = "lazy";
+  img.addEventListener("click", () => openLightbox(src, alt, caption));
+  img.addEventListener("error", () => {
+    figure.remove();
+    if (onError) onError();
+  });
+  figure.appendChild(img);
+
+  if (caption) {
+    const figcap = document.createElement("figcaption");
+    figcap.className = "gallery-caption";
+    figcap.textContent = caption;
+    figure.appendChild(figcap);
+  }
+
+  return figure;
 }
 
 /**
@@ -101,26 +274,50 @@ function renderDetailMedia(work) {
   };
 
   if (isSafeUrl(media.video)) {
-    const video = document.createElement("video");
-    video.src = media.video.trim();
-    video.controls = true;
-    video.preload = "metadata";
-    video.addEventListener("error", () => {
-      video.remove();
-      hideIfEmpty();
-    });
-    detailMedia.appendChild(video);
+    const videoUrl = media.video.trim();
+    const ytId = extractYouTubeId(videoUrl);
+    if (ytId) {
+      const iframe = document.createElement("iframe");
+      iframe.className = "detail-video-frame";
+      iframe.src = `https://www.youtube-nocookie.com/embed/${ytId}`;
+      iframe.title = work.title ? `${work.title} デモ動画` : "デモ動画";
+      iframe.allowFullscreen = true;
+      iframe.loading = "lazy";
+      detailMedia.appendChild(iframe);
+    } else {
+      const video = document.createElement("video");
+      video.src = videoUrl;
+      video.controls = true;
+      video.preload = "metadata";
+      video.playsInline = true;
+      video.addEventListener("error", () => {
+        video.remove();
+        hideIfEmpty();
+      });
+      detailMedia.appendChild(video);
+    }
   }
 
-  if (isSafeUrl(media.thumbnail)) {
-    const img = document.createElement("img");
-    img.src = media.thumbnail.trim();
-    img.alt = work.title ? `${work.title} のスクリーンショット` : "制作実績画像";
-    img.addEventListener("error", () => {
-      img.remove();
-      hideIfEmpty();
+  const galleryItems = Array.isArray(media.gallery)
+    ? media.gallery.filter((g) => g && isSafeUrl(g.src))
+    : [];
+
+  if (galleryItems.length > 0) {
+    const grid = document.createElement("div");
+    grid.className = "detail-gallery";
+    galleryItems.forEach((g, idx) => {
+      const alt = g.caption || `${work.title || "制作実績"} スクリーンショット ${idx + 1}`;
+      const fig = createClickableFigure(g.src.trim(), alt, g.caption, () => {
+        if (grid.childElementCount === 0) grid.remove();
+        hideIfEmpty();
+      });
+      grid.appendChild(fig);
     });
-    detailMedia.appendChild(img);
+    detailMedia.appendChild(grid);
+  } else if (isSafeUrl(media.thumbnail)) {
+    const alt = work.title ? `${work.title} のスクリーンショット` : "制作実績画像";
+    const fig = createClickableFigure(media.thumbnail.trim(), alt, "", hideIfEmpty);
+    detailMedia.appendChild(fig);
   }
 
   detailMedia.hidden = detailMedia.childElementCount === 0;
@@ -164,22 +361,23 @@ function renderDetailLinks(links) {
 }
 
 /**
- * 選択した実績の詳細を表示する
+ * 選択した実績の詳細モーダルを表示する
  * @param {WorkItem} work
  */
 function showDetail(work) {
   detailTitle.textContent = work.title || "無題の作品";
 
   detailMeta.textContent = "";
-  if (Array.isArray(work.tech) && work.tech.length > 0) {
-    detailMeta.appendChild(createTextParagraph(`使用技術: ${work.tech.join(" / ")}`));
-  }
   const periodAndTeam = [work.period, work.teamSize].filter(Boolean).join(" | ");
   if (periodAndTeam) {
     detailMeta.appendChild(createTextParagraph(`制作期間・体制: ${periodAndTeam}`));
   }
   if (work.role) {
     detailMeta.appendChild(createTextParagraph(`担当箇所: ${work.role}`));
+  }
+  const techBadges = createTechBadges(work.tech);
+  if (techBadges) {
+    detailMeta.appendChild(techBadges);
   }
 
   detailSummary.textContent = work.summary || "";
@@ -190,11 +388,26 @@ function showDetail(work) {
   renderDetailLinks(work.links);
 
   detailSection.hidden = false;
-  detailSection.scrollIntoView({ behavior: "smooth" });
+  document.body.style.overflow = "hidden";
+  const modalBody = detailSection.querySelector(".modal-body");
+  if (modalBody) modalBody.scrollTop = 0;
 }
 
-closeBtn.addEventListener("click", () => {
+/**
+ * 実績詳細モーダルを閉じる
+ */
+function closeDetail() {
   detailSection.hidden = true;
+  document.body.style.overflow = "";
+  detailMedia.textContent = "";
+}
+
+closeBtn.addEventListener("click", closeDetail);
+if (closeBtnTop) {
+  closeBtnTop.addEventListener("click", closeDetail);
+}
+detailSection.addEventListener("click", (e) => {
+  if (e.target === detailSection) closeDetail();
 });
 
 const SKILL_ICON_MAP = {
@@ -288,9 +501,13 @@ function renderHistory(history) {
   validItems.forEach((item) => {
     const li = document.createElement("li");
     const heading = [item.period, item.title].filter(Boolean).join(" : ");
-    li.appendChild(createTextParagraph(heading));
+    const headingP = createTextParagraph(heading);
+    headingP.className = "history-heading";
+    li.appendChild(headingP);
     if (item.detail) {
-      li.appendChild(createTextParagraph(item.detail));
+      const detailP = createTextParagraph(item.detail);
+      detailP.className = "history-detail";
+      li.appendChild(detailP);
     }
     historyList.appendChild(li);
   });

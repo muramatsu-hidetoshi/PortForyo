@@ -1,9 +1,14 @@
 /**
  * 制作実績データ定義（file:// 直開き対応のため JS 配列として管理）
  *
+ * @typedef {Object} WorkGalleryItem
+ * @property {string} src - ローカル画像パス（例: "assets/works/easly-engine/compare.png"）
+ * @property {string} [caption] - 画像の説明文（例: "PBR vs 2.5D Toon 比較"）
+ *
  * @typedef {Object} WorkMedia
- * @property {string} [thumbnail] - ローカル画像パス（例: "assets/work1.png"）
- * @property {string} [video] - ローカル動画パス（例: "assets/work1.mp4"）
+ * @property {string} [thumbnail] - 一覧カード用サムネイル画像パス（例: "assets/works/easly-engine/thumb.png"）
+ * @property {string} [video] - ローカル動画パス（.mp4 等）または YouTube URL
+ * @property {WorkGalleryItem[]} [gallery] - 詳細パネル用の解説画像ギャラリー
  *
  * @typedef {Object} WorkLink
  * @property {string} label - リンク表示名（例: "GitHub", "YouTube"）
@@ -46,8 +51,9 @@ const WORKS = [
       "ImGui エディタ＆ホットリロード：ドッキング UI・3D ギズモ・JSON シーン保存に加え、HLSL シェーダー・Lua・C# アセンブリのリアルタイム再読み込みに対応"
     ],
     media: {
-      thumbnail: "",
-      video: ""
+      thumbnail: "assets/works/easly-engine/EaslyEngine.png",
+      video: "assets/works/easly-engine/EaslyEngine紹介動画.mp4",
+      gallery: []
     },
     links: [
       { label: "GitHub (amecomi)", url: "https://github.com/muramatsu-hidetoshi/DX11_Solo/tree/amecomi" }
@@ -93,7 +99,8 @@ const WORKS = [
     ],
     media: {
       thumbnail: "",
-      video: ""
+      video: "",
+      gallery: []
     },
     links: []
   }

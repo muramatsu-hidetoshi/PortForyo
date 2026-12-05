@@ -14,6 +14,8 @@ const detailMeta = document.getElementById("detail-meta");
 const detailSummary = document.getElementById("detail-summary");
 const detailOriginWrap = document.getElementById("detail-origin-wrap");
 const detailOrigin = document.getElementById("detail-origin");
+const detailCommitmentWrap = document.getElementById("detail-commitment-wrap");
+const detailCommitment = document.getElementById("detail-commitment");
 const detailMedia = document.getElementById("detail-media");
 const detailHighlightsWrap = document.getElementById("detail-highlights-wrap");
 const detailHighlights = document.getElementById("detail-highlights");
@@ -329,22 +331,24 @@ function renderDetailMedia(work) {
 }
 
 /**
- * 詳細パネルの制作背景・こだわりを段落ごとに描画する
- * @param {string | string[] | undefined} origin
+ * 詳細パネルのテキストブロック（制作背景・こだわり等）を段落ごとに描画する
+ * @param {HTMLElement} containerEl
+ * @param {HTMLElement} wrapEl
+ * @param {string | string[] | undefined} content
  */
-function renderDetailOrigin(origin) {
-  detailOrigin.textContent = "";
-  const rawParagraphs = Array.isArray(origin)
-    ? origin
-    : typeof origin === "string"
-      ? origin.split(/\n+/)
+function renderParagraphBlock(containerEl, wrapEl, content) {
+  containerEl.textContent = "";
+  const rawParagraphs = Array.isArray(content)
+    ? content
+    : typeof content === "string"
+      ? content.split(/\n+/)
       : [];
   const paragraphs = rawParagraphs.map((p) => p.trim()).filter(Boolean);
 
   paragraphs.forEach((text) => {
-    detailOrigin.appendChild(createTextParagraph(text));
+    containerEl.appendChild(createTextParagraph(text));
   });
-  detailOriginWrap.hidden = paragraphs.length === 0;
+  wrapEl.hidden = paragraphs.length === 0;
 }
 
 /**
@@ -418,7 +422,8 @@ function showDetail(work) {
   }
 
   detailSummary.textContent = work.summary || "";
-  renderDetailOrigin(work.origin);
+  renderParagraphBlock(detailOrigin, detailOriginWrap, work.origin);
+  renderParagraphBlock(detailCommitment, detailCommitmentWrap, work.commitment);
   renderDetailMedia(work);
   renderDetailHighlights(work.highlights);
   renderDetailLinks(work.links);

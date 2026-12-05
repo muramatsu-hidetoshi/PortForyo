@@ -12,10 +12,20 @@
  * @property {string} title - 所属・受賞・資格などのタイトル
  * @property {string} [detail] - 補足説明（任意）
  *
+ * @typedef {Object} ProfileLink
+ * @property {string} label - リンク表示名（例: "GitHub", "X", "Email"）
+ * @property {string} url - 遷移先 URL
+ *
+ * @typedef {Object} AboutItem
+ * @property {string} label - 項目名（例: "好きなゲーム"）
+ * @property {string} value - 内容
+ *
  * @typedef {Object} ProfileData
  * @property {string} name - 氏名 / ハンドルネーム
  * @property {string} role - 志望職種・肩書き
  * @property {string} bio - ヘッダー用の短い自己紹介文
+ * @property {ProfileLink[]} [links] - 外部リンク・連絡先一覧
+ * @property {AboutItem[]} [about] - 人柄・趣味・開発スタンス一覧
  * @property {SkillGroup[]} skills - カテゴリ別スキル一覧
  * @property {HistoryItem[]} history - 経歴・受賞歴・資格一覧
  */
@@ -23,8 +33,35 @@
 /** @type {ProfileData} */
 const PROFILE = {
   name: "田中太郎 / Tanaka Taro",
-  role: "Game Programmer",
-  bio: "C++ と DirectX 11 / HLSL を中心に、リアルタイムレンダリングやゲームエンジン開発を学んでいます。",
+  role: "HAL東京 ゲーム4年制学科 / Game Programmer",
+  bio: "C++ と DirectX 11 / HLSL を中心に、ゲームロジックからエンジン設計・シェーダー開発まで幅広く取り組んでいます。",
+  links: [
+    { label: "GitHub", url: "https://github.com/muramatsu-hidetoshi" },
+    { label: "X (Twitter)", url: "https://x.com/hidetoshi_dev" },
+    { label: "Email", url: "mailto:hidetoshi.muramatu@gmail.com" }
+  ],
+  about: [
+    {
+      label: "開発スタンス・志向",
+      value: "ロジック・エンジン基盤・シェーダーの垣根なく幅広く関わりたいと考えています。開発で大事にしているのは「あきらめないこと」。"
+    },
+    {
+      label: "尊敬する人",
+      value: "信念のために一歩一歩、延々と楔を打ち続けられるような人"
+    },
+    {
+      label: "好きなジャンル",
+      value: "アクションゲーム"
+    },
+    {
+      label: "好きなゲーム",
+      value: "SEKIRO (96.8h) / スレスパ2 (378h) / ドラゴンクエスト11S (60h) / セフィリア (168h)"
+    },
+    {
+      label: "趣味・パーソナル",
+      value: "ゲーム、ランチ巡り、ドラマ・映画鑑賞 / 好きな惣菜：塩からあげ / 身長：170cm"
+    }
+  ],
   skills: [
     {
       category: "言語",
@@ -32,14 +69,15 @@ const PROFILE = {
         { name: "C++", period: "3年" },
         { name: "C#", period: "3年" },
         { name: "HLSL", period: "2年" },
+        { name: "Lua", period: "半年未満" },
         { name: "Python", period: "半年未満" },
         { name: "JavaScript", period: "半年未満" },
-        { name: "Google Apps Script", period: "1か月" }
+        { name: "Google Apps Script", period: "半年未満" }
       ]
     },
     {
-      category: "グラフィックス API / ライブラリ",
-      items: ["DirectX 11", "ImGui","Assimp"]
+      category: "使用したことあるグラフィックス API / ライブラリ",
+      items: ["DirectX 11", "Siv3D", "Dear ImGui", "ImGuizmo", "Assimp", "FMOD", "sol2", "stb", "JSON (nlohmann)"]
     },
     {
       category: "ゲームエンジン / ツール",
@@ -63,9 +101,9 @@ const PROFILE = {
       detail: ""
     },
     {
-     period: "2025.8",
-     title: "CGアーツクリエイター エキスパート 合格",
-     detail: ""
+      period: "2025.8",
+      title: "CGアーツクリエイター エキスパート 合格",
+      detail: ""
     }
   ]
 };

@@ -8,7 +8,7 @@
 
 ## 現在の進行度（2026-12-04 更新）
 - **基盤・コンテンツ整備（完了）**: `data/works.js` / `data/profile.js` 分離、`EaslyEngine`・`LightingSimulation` の実績＆制作背景（`origin`）記載、スキルアイコン＆経験年数表示、ページ内目次追加済み。
-- [ ] **Phase 1: 自己開示の拡充（後回し）** — `PROFILE.name` の本名/ハンドル化、SNS/GitHub/連絡先リンク（`links`）の追加（※手元にリンク準備後に着手）
+- [x] **Phase 1: 自己開示の拡充（完了・仮名のみ残置）** — 肩書・開発スタンス・好きなゲーム・SNS/GitHub/Email リンク・`About` セクション・スキル追記済み（※`name` は後日確定時に差し替え）
 - [x] **Phase 2: 画像・映像メディア対応（完了）** — `assets/works/` 整理、`EaslyEngine` のサムネイル＆紹介動画反映、YouTube 埋め込み・ギャラリー・拡大ライトボックス実装済み（※`LightingSimulation` の画像/動画は素材用意後に追加）
 - [x] **Phase 3: デザイン・UI/UX 刷新（完了）** — WorldStyle 4 種切替（Studio / Engine Dark / Comic / Terminal）、スタイル連動ホバー演出、四角基調デザイン、詳細モーダル化、余白・行間調整済み
 - [x] **Phase 4: 公開品質仕上げ（完了）** — キャッシュ対策（`?v=20261204`）、OGP / Twitter Card 設定、`M`・`H` モチーフ SVG ファビコン追加済み

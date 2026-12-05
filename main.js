@@ -2,10 +2,13 @@
 const profileName = document.getElementById("profile-name");
 const profileRole = document.getElementById("profile-role");
 const profileBio = document.getElementById("profile-bio");
+const profileLinks = document.getElementById("profile-links");
 const skillsSection = document.getElementById("skills");
 const skillsList = document.getElementById("skills-list");
 const historySection = document.getElementById("history");
 const historyList = document.getElementById("history-list");
+const aboutSection = document.getElementById("about");
+const aboutList = document.getElementById("about-list");
 
 const listEl = document.getElementById("works-list");
 const detailSection = document.getElementById("work-detail");
@@ -40,7 +43,7 @@ function createTextParagraph(text) {
 }
 
 /**
- * http(s) または安全な相対パスかどうかを判定する
+ * http(s) / mailto または安全な相対パスかどうかを判定する
  * @param {unknown} rawUrl
  * @returns {boolean}
  */
@@ -49,7 +52,7 @@ function isSafeUrl(rawUrl) {
   const trimmed = rawUrl.trim();
   if (!trimmed) return false;
   if (/^(javascript|data|vbscript):/i.test(trimmed)) return false;
-  if (/^https?:\/\//i.test(trimmed)) return true;
+  if (/^(https?:\/\/|mailto:)/i.test(trimmed)) return true;
   return !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed);
 }
 
@@ -571,12 +574,68 @@ function renderHistory(history) {
 }
 
 /**
+ * ヘッダーの外部リンク・連絡先を描画する
+ * @param {ProfileLink[] | undefined} links
+ */
+function renderProfileLinks(links) {
+  profileLinks.textContent = "";
+  const validLinks = Array.isArray(links)
+    ? links.filter((link) => link && isSafeUrl(link.url))
+    : [];
+
+  validLinks.forEach((link) => {
+    const url = link.url.trim();
+    const a = document.createElement("a");
+    a.href = url;
+    a.textContent = link.label || url;
+    if (!/^mailto:/i.test(url)) {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
+    profileLinks.appendChild(a);
+  });
+
+  profileLinks.hidden = validLinks.length === 0;
+}
+
+/**
+ * 自己開示（About）項目を描画する
+ * @param {AboutItem[] | undefined} aboutItems
+ */
+function renderAbout(aboutItems) {
+  aboutList.textContent = "";
+  const validItems = Array.isArray(aboutItems)
+    ? aboutItems.filter((item) => item && item.label && item.value)
+    : [];
+
+  validItems.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "about-item";
+
+    const dt = document.createElement("dt");
+    dt.textContent = item.label;
+
+    const dd = document.createElement("dd");
+    dd.textContent = item.value;
+
+    row.append(dt, dd);
+    aboutList.appendChild(row);
+  });
+
+  aboutSection.hidden = validItems.length === 0;
+  const aboutNavLink = document.querySelector('.page-nav a[href="#about"]');
+  if (aboutNavLink) aboutNavLink.hidden = aboutSection.hidden;
+}
+
+/**
  * プロフィール・スキル・経歴を描画する
  */
 function renderProfile() {
   if (typeof PROFILE === "undefined" || !PROFILE) {
+    profileLinks.hidden = true;
     skillsSection.hidden = true;
     historySection.hidden = true;
+    aboutSection.hidden = true;
     return;
   }
 
@@ -586,8 +645,10 @@ function renderProfile() {
   profileBio.textContent = PROFILE.bio || "";
   profileBio.hidden = !PROFILE.bio;
 
+  renderProfileLinks(PROFILE.links);
   renderSkills(PROFILE.skills);
   renderHistory(PROFILE.history);
+  renderAbout(PROFILE.about);
 }
 
 const WORLD_STYLE_KEY = "portfolio_world_style";

@@ -33,7 +33,7 @@
 const WORKS = [
   {
     id: "easly-engine",
-    title: "EaslyEngine(イージリーエンジン)",
+    title: "EaslyEngine (イージリーエンジン)",
     summary: "C++17 と DirectX 11 でゼロから開発した自作 3D ゲームエンジン。Deferred Shading、Compute Shader による GPGPU、空間ごとに画風を切り替える WorldStyle、手触り演出を一括制御する Juice システムを備えています。",
     tech: ["C++17", "DirectX 11", "HLSL", "Compute Shader", "C# (.NET hostfxr)", "Lua / sol2", "Dear ImGui", "FMOD", "Assimp"],
     period: "2026.06 - 現在（約6ヶ月）",
@@ -44,7 +44,7 @@ const WORKS = [
     highlights: [
       "Deferred Shading とマルチ・ライティングモデル：G-Buffer に Lighting ID をパックし、Lambert / Toon / Blinn-Phong / Oren-Nayar 等をマテリアル単位で動的に切り替え可能に実装",
       "WorldStyle（統合 PostFX＆空間ブレンド）：SceneRT → Bloom → PostFX（Fog / Outline / ToneMap / Grading / Vignette）のパイプラインを構築し、Box / Sphere ボリュームの優先度・フェード距離に応じて世界の画風を滑らかに切り替え",
-      "視覚効果ジュース（ImpactSystem / JuiceStudio）：ヒットストップ・スローモーション・カメラシェイク / FOV / ロール・画面フラッシュ / 伸縮・放射ブラー・集中線・Squash & Stretch・振動 / SE をプリセットで一括発火し、Lua や C# や専用 ImGui ツールから制御可能に実装",
+      "視覚効果ジュース（ImpactSystem / JuiceStudio）：ヒットストップ・スローモーション・カメラシェイク / FOV / ロール・画面フラッシュ / 伸縮・放射ブラー・集中線・Squash & Stretch・振動 / SE をプリセットで一括発火し、Lua・C# や専用 ImGui ツールから制御可能に実装",
       "タイムライン＆カットシーンエディタ（TimelineComponent / TimelineStudio）：Unity Timeline 風のシーケンサーを自作。シネマティックカメラ・Transform 補間・Animation・Audio・VFX・Juice 演出など 13 種のトラックをフレーム単位で制御し、プレビュー終了時のスナップショット状態復元にも対応",
       "Compute Shader による GPGPU 高速化：空間ハッシュと GPU Prefix Sum を用いた 10万体規模の GPU Boids シミュレーション、GPU パーティクル、GPU 視体積カリングを実装",
       "ポストプロセス＆アンチエイリアシング：SSAO、Bloom、SMAA、TAA、デプスシャドウ等の描画パイプラインを構築",

@@ -671,6 +671,28 @@ button:active {
   line-height: 1.85;
 }
 
+/* Footer */
+.site-footer {
+  margin-top: 48px;
+  padding-top: 18px;
+  border-top: var(--border-width) solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.footer-top {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.footer-top:hover {
+  text-decoration: underline;
+}
+
 /* Detail Modal */
 @keyframes popIn {
   from {

@@ -54,7 +54,7 @@ const PROFILE = {
       value: "アクションゲーム"
     },
     {
-      label: "好きなゲーム",
+      label: "好きなゲーム(プレイ時間)",
       value: "SEKIRO (96.8h) / スレスパ2 (378h) / ドラゴンクエスト11S (60h) / セフィリア (168h)"
     },
     {
@@ -76,7 +76,7 @@ const PROFILE = {
       ]
     },
     {
-      category: "使用したことあるグラフィックス API / ライブラリ",
+      category: "使用したことのある API / ライブラリ",
       items: ["DirectX 11", "Siv3D", "Dear ImGui", "ImGuizmo", "Assimp", "FMOD", "sol2", "stb", "JSON (nlohmann)"]
     },
     {
@@ -91,17 +91,17 @@ const PROFILE = {
       detail: "2028年3月卒業予定 / ゲームプログラミングを専攻"
     },
     {
-      period: "2024.6",
+      period: "2024.06",
       title: "基本情報技術者試験 合格",
       detail: ""
     },
     {
-      period: "2024.8",
+      period: "2024.08",
       title: "CGアーツエンジニア エキスパート 合格",
       detail: ""
     },
     {
-      period: "2025.8",
+      period: "2025.08",
       title: "CGアーツクリエイター エキスパート 合格",
       detail: ""
     }

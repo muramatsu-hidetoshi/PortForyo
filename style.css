@@ -733,12 +733,32 @@ button:active {
 }
 
 .detail-block li {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   line-height: 1.85;
 }
 
 .detail-block li:last-child {
   margin-bottom: 0;
+}
+
+.detail-origin p {
+  margin: 0 0 14px;
+}
+
+.detail-origin p:last-child {
+  margin-bottom: 0;
+}
+
+.highlight-title {
+  display: block;
+  color: var(--text);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.highlight-body {
+  display: block;
+  color: var(--text-muted);
 }
 
 .detail-media {

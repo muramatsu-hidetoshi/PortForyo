@@ -329,7 +329,26 @@ function renderDetailMedia(work) {
 }
 
 /**
- * 詳細パネルの技術的工夫点リストを描画する
+ * 詳細パネルの制作背景・こだわりを段落ごとに描画する
+ * @param {string | string[] | undefined} origin
+ */
+function renderDetailOrigin(origin) {
+  detailOrigin.textContent = "";
+  const rawParagraphs = Array.isArray(origin)
+    ? origin
+    : typeof origin === "string"
+      ? origin.split(/\n+/)
+      : [];
+  const paragraphs = rawParagraphs.map((p) => p.trim()).filter(Boolean);
+
+  paragraphs.forEach((text) => {
+    detailOrigin.appendChild(createTextParagraph(text));
+  });
+  detailOriginWrap.hidden = paragraphs.length === 0;
+}
+
+/**
+ * 詳細パネルの技術的工夫点リストを描画する（「見出し：本文」形式は見出しを強調）
  * @param {string[] | undefined} highlights
  */
 function renderDetailHighlights(highlights) {
@@ -337,7 +356,20 @@ function renderDetailHighlights(highlights) {
   const items = Array.isArray(highlights) ? highlights.filter(Boolean) : [];
   items.forEach((text) => {
     const li = document.createElement("li");
-    li.textContent = text;
+    const sepIndex = text.indexOf("：");
+    if (sepIndex > 0 && sepIndex < text.length - 1) {
+      const titleEl = document.createElement("strong");
+      titleEl.className = "highlight-title";
+      titleEl.textContent = text.slice(0, sepIndex).trim();
+
+      const bodyEl = document.createElement("span");
+      bodyEl.className = "highlight-body";
+      bodyEl.textContent = text.slice(sepIndex + 1).trim();
+
+      li.append(titleEl, bodyEl);
+    } else {
+      li.textContent = text;
+    }
     detailHighlights.appendChild(li);
   });
   detailHighlightsWrap.hidden = items.length === 0;
@@ -386,8 +418,7 @@ function showDetail(work) {
   }
 
   detailSummary.textContent = work.summary || "";
-  detailOrigin.textContent = work.origin || "";
-  detailOriginWrap.hidden = !work.origin;
+  renderDetailOrigin(work.origin);
   renderDetailMedia(work);
   renderDetailHighlights(work.highlights);
   renderDetailLinks(work.links);

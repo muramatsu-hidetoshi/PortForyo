@@ -118,7 +118,9 @@ const WORKS = [
         }
       ]
     },
-    links: []
+    links: [
+      { label: "GitHub", url: "https://github.com/muramatsu-hidetoshi/Lightingsimulation" }
+    ]
   },
   {
     id: "kodou-no-yaiba",
@@ -142,6 +144,7 @@ const WORKS = [
       gallery: []
     },
     links: [
+      { label: "GitHub", url: "https://github.com/muramatsu-hidetoshi/Kodou_No_Yaiba" },
       { label: "YouTube (プレイ動画)", url: "https://youtu.be/-NPBq7niJcM" }
     ]
   }

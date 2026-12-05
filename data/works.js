@@ -101,10 +101,48 @@ const WORKS = [
       "実験用エディタ基盤：ミニ ECS、Dear ImGui (Docking) + ImGuizmo、VS/PS/CS シェーダーホットリロード、1×1 ステージングコピーによる GPU ピッキング、.scene.json シーン保存に対応"
     ],
     media: {
-      thumbnail: "",
+      thumbnail: "assets/works/lighting-simulation/スクリーンショット 2026-12-05 163714.png",
       video: "",
-      gallery: []
+      gallery: [
+        {
+          src: "assets/works/lighting-simulation/スクリーンショット 2026-12-05 163714.png",
+          caption: "エリアライト（テクスチャ投影 / Disk / Sphere / Ring / IES）と PBR 反射・SSR"
+        },
+        {
+          src: "assets/works/lighting-simulation/スクリーンショット 2026-12-05 163730.png",
+          caption: "シャドウ連動 Volumetric Fog（障害物で遮られるスポットライト光条・ゴッドレイ）"
+        },
+        {
+          src: "assets/works/lighting-simulation/スクリーンショット 2026-12-05 164116.png",
+          caption: "Buffer Preview パネル（Albedo / Normal / Depth / Shadow Map / SSAO / HDR / Bloom）"
+        }
+      ]
     },
     links: []
+  },
+  {
+    id: "kodou-no-yaiba",
+    title: "鼓動の刃",
+    summary: "2025年の Siv3D ゲームジャムにて、4名チームで制作した作品です。Player の実装、当たり判定システム、エフェクトを担当しました。",
+    tech: ["C++", "Siv3D"],
+    period: "2025年（2週間）",
+    teamSize: "チーム制作（4名）",
+    role: "Player・当たり判定システム・エフェクト実装",
+    origin: "2025年の Siv3D ゲームジャムへの参加をきっかけに制作しました。\n\nチーム制作を経験しておきたかったことと、Siv3D を実際に触って開発してみたかったことがきっかけです。",
+    commitment: "当時学んでいたオブジェクト指向とクラス設計を実践で活かすため、役割ごとの責務を意識して実装しました。",
+    highlights: [
+      "Player 実装：プレイヤーの操作および挙動ロジックの構築",
+      "当たり判定システム：攻撃や接触などの判定処理の実装",
+      "エフェクト実装：ゲーム内の視覚的な演出処理の実装",
+      "クラス・オブジェクト指向設計：責務を意識した構造での実装"
+    ],
+    media: {
+      thumbnail: "assets/works/kodou-no-yaiba/image.png",
+      video: "https://youtu.be/-NPBq7niJcM",
+      gallery: []
+    },
+    links: [
+      { label: "YouTube (プレイ動画)", url: "https://youtu.be/-NPBq7niJcM" }
+    ]
   }
 ];

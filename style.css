@@ -842,6 +842,20 @@ button:active {
   display: block;
 }
 
+.detail-video-fallback {
+  padding: 16px;
+  margin-bottom: 12px;
+  background-color: var(--surface-subtle);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+
+.detail-video-fallback p {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
 .detail-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

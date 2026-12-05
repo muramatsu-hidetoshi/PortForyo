@@ -12,3 +12,6 @@ desktop.ini
 
 # Logs
 *.log
+
+# Oversized video (>100MB GitHub limit)
+2025-11-02_151539.mp4

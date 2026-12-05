@@ -287,13 +287,32 @@ function renderDetailMedia(work) {
     const videoUrl = media.video.trim();
     const ytId = extractYouTubeId(videoUrl);
     if (ytId) {
-      const iframe = document.createElement("iframe");
-      iframe.className = "detail-video-frame";
-      iframe.src = `https://www.youtube-nocookie.com/embed/${ytId}`;
-      iframe.title = work.title ? `${work.title} デモ動画` : "デモ動画";
-      iframe.allowFullscreen = true;
-      iframe.loading = "lazy";
-      detailMedia.appendChild(iframe);
+      if (window.location.protocol === "file:") {
+        const fallback = document.createElement("div");
+        fallback.className = "detail-video-fallback";
+
+        const msg = createTextParagraph(
+          "ローカル環境（file://）では YouTube の仕様により埋め込み再生できないため、下のボタンから YouTube でご視聴ください。"
+        );
+        const link = document.createElement("a");
+        link.href = videoUrl;
+        link.textContent = "YouTube で動画を再生する";
+        link.className = "btn btn-primary";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        fallback.append(msg, link);
+        detailMedia.appendChild(fallback);
+      } else {
+        const iframe = document.createElement("iframe");
+        iframe.className = "detail-video-frame";
+        iframe.src = `https://www.youtube-nocookie.com/embed/${ytId}`;
+        iframe.title = work.title ? `${work.title} デモ動画` : "デモ動画";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.allowFullscreen = true;
+        iframe.loading = "lazy";
+        detailMedia.appendChild(iframe);
+      }
     } else {
       const video = document.createElement("video");
       video.src = videoUrl;

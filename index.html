@@ -19,10 +19,10 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
-  <link rel="stylesheet" href="style.css?v=20261206-2">
-  <script src="data/profile.js?v=20261206-2" defer></script>
-  <script src="data/works.js?v=20261206-2" defer></script>
-  <script src="main.js?v=20261206-2" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261206-4">
+  <script src="data/profile.js?v=20261206-4" defer></script>
+  <script src="data/works.js?v=20261206-4" defer></script>
+  <script src="main.js?v=20261206-4" defer></script>
 </head>
 <body>
   <div class="page-shell">
@@ -38,13 +38,6 @@
         <a href="#history">History</a>
         <a href="#about">About</a>
       </nav>
-      <div class="world-style-switcher" role="group" aria-label="WorldStyle 切り替え">
-        <span class="world-style-label">WorldStyle:</span>
-        <button type="button" class="style-btn" data-style-target="dark" aria-pressed="true">Engine Dark</button>
-        <button type="button" class="style-btn" data-style-target="studio" aria-pressed="false">Studio</button>
-        <button type="button" class="style-btn" data-style-target="comic" aria-pressed="false">Comic / Toon</button>
-        <button type="button" class="style-btn" data-style-target="terminal" aria-pressed="false">Terminal</button>
-      </div>
     </div>
   </header>
 
@@ -70,7 +63,16 @@
     </section>
 
     <footer class="site-footer">
-      <span>Portfolio</span>
+      <div class="footer-meta">
+        <span>Portfolio</span>
+        <div class="world-style-switcher" role="group" aria-label="WorldStyle 切り替え">
+          <span class="world-style-label">WorldStyle:</span>
+          <button type="button" class="style-btn" data-style-target="dark" aria-pressed="true">Engine Dark</button>
+          <button type="button" class="style-btn" data-style-target="studio" aria-pressed="false">Studio</button>
+          <button type="button" class="style-btn" data-style-target="comic" aria-pressed="false">Comic / Toon</button>
+          <button type="button" class="style-btn" data-style-target="terminal" aria-pressed="false">Terminal</button>
+        </div>
+      </div>
       <a href="#" class="footer-top">↑ Top</a>
     </footer>
   </main>

@@ -42,11 +42,12 @@ const WORKS = [
     origin: "ImGui でのツール制作をきっかけに自作エンジン開発を始め、「初心者でも完成度の高いゲームを作れる環境」を目指して開発を続けています。\n\nゲーム業界の最新動向を追うために訪れた TGS で、インディーズを含む多くの作品に触れる中で、どれも世界観がしっかり統一されており、破壊時の振動やヒットストップといった操作へのフィードバックも心地よく作り込まれていました。\n\nそこから『完成度には「世界観の統一」と「操作に対する心地よいフィードバック（手触り）」が不可欠だ』と実感しました。",
     commitment: "空間単位で画風を統一できる「WorldStyle」と、視覚効果・振動・ヒットストップをコード 1 行で呼べる「Juice システム」を実装しています。\n\nさらに表現の幅を広げるため、マテリアル単位でライティングを切り替えられる描画パイプラインへと発展させています。",
     highlights: [
+      "ボトルネック解消による大幅な高速化（60 FPS → 約 144 FPS）：当初は CPU 側の処理・同期負荷により 60 FPS を超えられなかったが、空間ハッシュと GPU Prefix Sum を用いた 10 万体規模の GPU Boids や GPU パーティクル、GPU 視体積カリングを Compute Shader による GPGPU 処理へ移行し、約 144 FPS まで引き上げた",
+      "マテリアル発色と後段パイプラインのギャップ調整：マテリアル単体で色味を調整しても、後段の Lighting シェーダーでの強制トゥーン化・影色ティントや PostFX のトーンマッピング・カラーグレーディングで再加工されるため、アセット単体と最終出力の色味にギャップが生じた。ライティング側パラメータとポストプロセス側の露出・トーンマップのバランスを切り分けて調整し解決",
       "Deferred Shading とマルチ・ライティングモデル：G-Buffer に Lighting ID をパックし、Lambert / Toon / Blinn-Phong / Oren-Nayar 等をマテリアル単位で動的に切り替え可能に実装",
       "WorldStyle（統合 PostFX＆空間ブレンド）：SceneRT → Bloom → PostFX（Fog / Outline / ToneMap / Grading / Vignette）のパイプラインを構築し、Box / Sphere ボリュームの優先度・フェード距離に応じて世界の画風を滑らかに切り替え",
       "視覚効果ジュース（ImpactSystem / JuiceStudio）：ヒットストップ・スローモーション・カメラシェイク / FOV / ロール・画面フラッシュ / 伸縮・放射ブラー・集中線・Squash & Stretch・振動 / SE をプリセットで一括発火し、Lua・C# や専用 ImGui ツールから制御可能に実装",
       "タイムライン＆カットシーンエディタ（TimelineComponent / TimelineStudio）：Unity Timeline 風のシーケンサーを自作。シネマティックカメラ・Transform 補間・Animation・Audio・VFX・Juice 演出など 13 種のトラックをフレーム単位で制御し、プレビュー終了時のスナップショット状態復元にも対応",
-      "Compute Shader による GPGPU 高速化：空間ハッシュと GPU Prefix Sum を用いた 10万体規模の GPU Boids シミュレーション、GPU パーティクル、GPU 視体積カリングを実装",
       "ポストプロセス＆アンチエイリアシング：SSAO、Bloom、SMAA、TAA、デプスシャドウ等の描画パイプラインを構築",
       "マルチスクリプト基盤（C# / Lua）：.NET hostfxr を用いた C# ランタイム組み込み（UserScripts.dll の動的リロード・リフレクションによるインスペクター連携）と Lua (sol2) バインディングの両方に対応",
       "データ指向設計 (ECS-Lite) と空間分割コリジョン：ComponentPool による連続メモリ配置でキャッシュ効率を高め、空間グリッドで衝突判定のブロードフェーズを高速化",
@@ -92,13 +93,14 @@ const WORKS = [
     origin: "自作エンジン「EaslyEngine」で感じていた PBR 表現の違和感をきっかけに、描画パイプラインを見直して正しい PBR を一から構築し直した上で、各種ライトやポストプロセスが実際どう見えるのかを確かめたくて開発しました。\n\nまた、CEDEC 2024 の講演資料『セルルックとPBRの融合表現 ～ 技術研究：UE5でセルルックとPBRを既存技術で融合させて新しいLookを表現してみた』を読んで面白そうだと感じ、PBR と 2.5D セルルックの融合も取り入れています。",
     commitment: "任意の 3D モデルを読み込んで 2.5D の階調段階を調整できるほか、複数ライトのシャドウやシャドウ連動ボリュメトリックフォグを組み込んでいます。\n\nまた、デバッグビューやクラスター負荷のヒートマップ可視化によって、見た目と処理負荷の両面を確認できる環境を目指しました。",
     highlights: [
+      "配列シャドウマップと ImGui プレビューの次元不一致解消：複数ライト対応の Texture2DArray は 2D SRV 前提の ImGui プレビューと次元が一致しないため、スライス 0 のみを CopySubresourceRegion する 2D プレビュー用テクスチャ（GetPreviewSrv()）を分離して解決",
+      "透視投影シャドウの背後投影と CSM チラつき防止：Spot / Point 6 面での w 除算符号反転による偽影を shadowClip.w <= 1e-5 ガードで防止。さらに CSM（3 カスケード）のカメラ移動時における影の震え（Shadow Shimmering）に対し、視錐台の球半径算出と Texel Snapping（テクセル単位への丸め）を組み込んで安定化",
+      "Compute Shader のリソースハザードと原子性担保：Clustered Shading（16×9×24 = 3,456 クラスター・最大 256 灯）で 3,456 スレッド同時書き込みの競合を InterlockedAdd で解決しつつ、CS 実行直後に UAV / SRV を必ず解除（nullUavs）して後続 Pixel Shader での同時読み書き競合を防止",
+      "Undo / Redo における毎フレーム記録・ID ズレ対策：SceneSerializer のカメラ座標や再生時刻 currentTime による毎フレーム履歴積み上がりや復元時の ID ズレに対し、forUndoSnapshot での除外・ドラッグ中保留・復元時 SyncCurrent 再同期により「1 操作 = 1 履歴」を実現",
+      "二重フラグ管理による状態不整合の修正：EdgeRimPass でパス全体（passes.edgeRim->enabled）と機能単位（ctx.outlineEnabled）の二重フラグによりシーン JSON 経由で UI から有効化できないバグが発生したため、原因を切り分け UI 操作時に自動同期するよう修正",
       "10 パス構成の Deferred レンダリングパイプライン：Shadow → G-Buffer (MRT 4枚) → SSAO → Lighting → SSR → VolumetricFog → EdgeRim → Bloom → ToneMap → SMAA を構築",
-      "Clustered Shading & Frustum Culling：Compute Shader で 16×9×24（3,456 クラスター）の対数深度 AABB とライトインデックスを構築（最大 256 灯・ヒートマップ可視化対応）。Gribb-Hartmann 法による視錐台カリングも実装",
-      "統一 LightData（全 11 種）と複数ライトシャドウ：StructuredBuffer (112 bytes) で Directional / Point / Spot / Tube / Projector / Area (Rect・Disk・Sphere・Ring) / IES を統一管理。Texture2DArray（最大 16 スライス）＋ 3×3 PCF ソフトシャドウ、Point 6 面シャドウに対応",
-      "Split-Sum IBL：.hdr Equirectangular 画像から 512×512 Cubemap・Irradiance・Prefilter・BRDF LUT を生成（Y 軸回転対応）",
-      "PBR ⇔ 2.5D セルルック融合：256×1 動的テクスチャへの階調化カーブ焼き込みと ToonBlend による連続ブレンド、Lighting Layers (0..7)、PBR / 2.5D Toon / SSS / Hologram / Painterly / ComicHalftone 等 9 種のシェーディングモデルを実装",
-      "空間・大気・ポストプロセス表現：4×4 回転ノイズ付き SSAO + Bilateral Blur、ビュー空間レイマーチング SSR、シャドウ連動 1/2 解像度 Volumetric Fog（ゴッドレイ）、深度・法線差アウトライン＋リムライト、縮小バッファ Bloom、ACES トーンマップ、SMAA を実装",
-      "実験用エディタ基盤：ミニ ECS、Dear ImGui (Docking) + ImGuizmo、VS/PS/CS シェーダーホットリロード、1×1 ステージングコピーによる GPU ピッキング、.scene.json シーン保存に対応"
+      "統一 LightData（全 11 種）と Split-Sum IBL：StructuredBuffer (112 bytes) で Area (Rect・Disk・Sphere・Ring) / IES 等 11 種のライトを統一管理し、.hdr から 512×512 Cubemap・Irradiance・Prefilter・BRDF LUT を生成",
+      "PBR ⇔ 2.5D セルルック融合と実験エディタ基盤：256×1 動的カーブテクスチャによる連続ブレンド、9 種のシェーディングモデル、VS/PS/CS ホットリロード、1×1 ステージングコピーによる GPU ピッキングを実装"
     ],
     media: {
       thumbnail: "assets/works/lighting-simulation/スクリーンショット 2026-12-05 163714.png",
@@ -133,10 +135,9 @@ const WORKS = [
     origin: "2025年の Siv3D ゲームジャムへの参加をきっかけに制作しました。\n\nチーム制作を経験しておきたかったことと、Siv3D を実際に触って開発してみたかったことがきっかけです。",
     commitment: "当時学んでいたオブジェクト指向とクラス設計を実践で活かすため、役割ごとの責務を意識して実装しました。",
     highlights: [
-      "Player 実装：プレイヤーの操作および挙動ロジックの構築",
-      "当たり判定システム：攻撃や接触などの判定処理の実装",
-      "エフェクト実装：ゲーム内の視覚的な演出処理の実装",
-      "クラス・オブジェクト指向設計：責務を意識した構造での実装"
+      "短期間での仕様ズレ・チーム連携課題の解決：2 週間のうち 1 週間以内に企画・仕様を固めるタイトな進行かつ初のチーム制作だったため、「これは当たるがこれは当たらない」といった当たり判定の認識ズレや Git 管理・役割分担が課題に。メンバーと時間が合うタイミング（深夜含む）でこまめに認識のすり合わせと担当箇所の調整を行い、共通の当たり判定ラッパー Collision.hpp を用意して一部（敵や弾の矩形判定）で採用することで仕様統一を図った",
+      "Player・当たり判定・エフェクト実装：プレイヤー操作および挙動ロジック、攻撃・接触の判定システム（Collision.hpp を含む）、視覚エフェクトを担当",
+      "クラス・オブジェクト指向設計：チーム間で処理を分担しやすいよう、責務を意識したクラス構造で実装"
     ],
     media: {
       thumbnail: "assets/works/kodou-no-yaiba/image.png",

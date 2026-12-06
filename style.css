@@ -672,10 +672,19 @@ button:active {
   padding-top: 18px;
   border-top: var(--border-width) solid var(--border);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   font-size: 0.88rem;
   color: var(--text-muted);
+}
+
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
 }
 
 .footer-top {

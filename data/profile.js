@@ -33,7 +33,7 @@
 /** @type {ProfileData} */
 const PROFILE = {
   name: "田中太郎 / Tanaka Taro",
-  role: "HAL東京 ゲーム4年制学科 / Game Programmer",
+  role: "HAL東京 ゲーム4年制学科（2028年3月卒業予定） / Game Programmer",
   bio: "C++ と DirectX 11 / HLSL を中心に、ゲームロジックからエンジン設計・シェーダー開発まで幅広く取り組んでいます。",
   links: [
     { label: "GitHub", url: "https://github.com/muramatsu-hidetoshi" },

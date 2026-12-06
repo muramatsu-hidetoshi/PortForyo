@@ -223,15 +223,20 @@ function renderWorks() {
     btn.addEventListener("click", () => showDetail(work));
     actions.appendChild(btn);
 
-    item.append(thumb, title);
+    const cardBody = document.createElement("div");
+    cardBody.className = "work-card-body";
+
+    cardBody.appendChild(title);
     if (metaText) {
       const metaP = createTextParagraph(metaText);
       metaP.className = "work-meta-line";
-      item.appendChild(metaP);
+      cardBody.appendChild(metaP);
     }
-    item.appendChild(summary);
-    if (techBadges) item.appendChild(techBadges);
-    item.appendChild(actions);
+    cardBody.appendChild(summary);
+    if (techBadges) cardBody.appendChild(techBadges);
+    cardBody.appendChild(actions);
+
+    item.append(thumb, cardBody);
     listEl.appendChild(item);
   });
 }
@@ -678,7 +683,7 @@ const VALID_WORLD_STYLES = new Set(["studio", "dark", "comic", "terminal"]);
  * @param {string} styleName
  */
 function setWorldStyle(styleName) {
-  const target = VALID_WORLD_STYLES.has(styleName) ? styleName : "studio";
+  const target = VALID_WORLD_STYLES.has(styleName) ? styleName : "dark";
   document.documentElement.dataset.worldStyle = target;
 
   document.querySelectorAll(".style-btn").forEach((btn) => {
@@ -697,18 +702,18 @@ function setWorldStyle(styleName) {
  * WorldStyle 切替ボタンと保存済みスタイルを初期化する
  */
 function initWorldStyle() {
-  let saved = "studio";
+  let saved = "dark";
   try {
-    saved = localStorage.getItem(WORLD_STYLE_KEY) || "studio";
+    saved = localStorage.getItem(WORLD_STYLE_KEY) || "dark";
   } catch (_) {
-    saved = "studio";
+    saved = "dark";
   }
 
   setWorldStyle(saved);
 
   document.querySelectorAll(".style-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      setWorldStyle(btn.dataset.styleTarget || "studio");
+      setWorldStyle(btn.dataset.styleTarget || "dark");
     });
   });
 }

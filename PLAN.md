@@ -11,7 +11,8 @@
 - [x] **Phase 1: 自己開示の拡充（完了・仮名のみ残置）** — 肩書・開発スタンス・好きなゲーム・SNS/GitHub/Email リンク・`About` セクション・スキル追記済み（※`name` は後日確定時に差し替え）
 - [x] **Phase 2: 画像・映像メディア対応（完了）** — `assets/works/` 整理、`EaslyEngine`（サムネ＆動画）、`LightingSimulation`（スクショ 3 枚ギャラリー）、`鼓動の刃`（サムネ＆YouTube 埋め込み＋`file://` フォールバック）実装済み
 - [x] **Phase 3: デザイン・UI/UX 刷新（完了）** — WorldStyle 4 種切替、スタイル連動ホバー演出、詳細モーダル化、段落・見出し分離、スマホ版行間・余白調整済み
-- [x] **Phase 4: 公開品質仕上げ（完了）** — キャッシュ対策（`?v=20261205-9`）、OGP / Twitter Card 設定、`M`・`H` モチーフ SVG ファビコン、表記校正・フッター追加済み
+- [x] **Phase 4: 公開品質仕上げ（完了）** — キャッシュ対策（`?v=20261206`）、OGP / Twitter Card 設定、`M`・`H` モチーフ SVG ファビコン、表記校正・フッター追加済み
+- [x] **Phase 5: フォント・見出し・UI 刷新（完了）** — Google Fonts（`Space Grotesk` / `IBM Plex Sans JP` / `JetBrains Mono`）導入、Engine Dark 初期テーマ化、`01 //` 廃止（英語＋日本語サブ表記）、代表作フィーチャーレイアウト、Skills/History/About 軽量化済み
 
 ---
 

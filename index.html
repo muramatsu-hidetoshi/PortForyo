@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="ja" data-world-style="studio">
+<html lang="ja" data-world-style="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portfolio | Game &amp; Graphics Programmer</title>
   <meta name="description" content="C++ / DirectX 11 / HLSL を中心に、自作3Dゲームエンジンやリアルタイムレンダリング（PBR / 2.5Dセルルック・Clustered Shading）を制作しているポートフォリオサイトです。">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 
   <!-- OGP / SNS 共有設定 -->
   <meta property="og:type" content="website">
@@ -16,13 +19,14 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
-  <link rel="stylesheet" href="style.css?v=20261205-10">
-  <script src="data/profile.js?v=20261205-10" defer></script>
-  <script src="data/works.js?v=20261205-10" defer></script>
-  <script src="main.js?v=20261205-10" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261206-2">
+  <script src="data/profile.js?v=20261206-2" defer></script>
+  <script src="data/works.js?v=20261206-2" defer></script>
+  <script src="main.js?v=20261206-2" defer></script>
 </head>
 <body>
-  <header class="site-header">
+  <div class="page-shell">
+    <header class="site-header">
     <h1 id="profile-name">Portfolio</h1>
     <p id="profile-role" class="profile-role">Game / Graphics Programmer</p>
     <p id="profile-bio" class="profile-bio"></p>
@@ -36,8 +40,8 @@
       </nav>
       <div class="world-style-switcher" role="group" aria-label="WorldStyle 切り替え">
         <span class="world-style-label">WorldStyle:</span>
-        <button type="button" class="style-btn" data-style-target="studio" aria-pressed="true">Studio</button>
-        <button type="button" class="style-btn" data-style-target="dark" aria-pressed="false">Engine Dark</button>
+        <button type="button" class="style-btn" data-style-target="dark" aria-pressed="true">Engine Dark</button>
+        <button type="button" class="style-btn" data-style-target="studio" aria-pressed="false">Studio</button>
         <button type="button" class="style-btn" data-style-target="comic" aria-pressed="false">Comic / Toon</button>
         <button type="button" class="style-btn" data-style-target="terminal" aria-pressed="false">Terminal</button>
       </div>
@@ -46,30 +50,31 @@
 
   <main>
     <section id="works" class="section">
-      <h2 class="section-title" data-index="01 //">Works</h2>
+      <h2 class="section-title">Works <span class="section-sub">制作実績</span></h2>
       <div id="works-list" class="works-grid">読み込み中...</div>
     </section>
 
     <section id="skills" class="section">
-      <h2 class="section-title" data-index="02 //">Skills</h2>
+      <h2 class="section-title">Skills <span class="section-sub">技術スタック</span></h2>
       <div id="skills-list" class="skills-grid"></div>
     </section>
 
     <section id="history" class="section">
-      <h2 class="section-title" data-index="03 //">History</h2>
+      <h2 class="section-title">History <span class="section-sub">経歴・資格</span></h2>
       <ul id="history-list" class="history-list"></ul>
     </section>
 
     <section id="about" class="section">
-      <h2 class="section-title" data-index="04 //">About</h2>
+      <h2 class="section-title">About <span class="section-sub">プロフィール</span></h2>
       <dl id="about-list" class="about-list"></dl>
     </section>
-  </main>
 
-  <footer class="site-footer">
-    <span>Portfolio</span>
-    <a href="#" class="footer-top">↑ Top</a>
-  </footer>
+    <footer class="site-footer">
+      <span>Portfolio</span>
+      <a href="#" class="footer-top">↑ Top</a>
+    </footer>
+  </main>
+  </div>
 
   <div id="work-detail" class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
     <div class="modal-dialog">

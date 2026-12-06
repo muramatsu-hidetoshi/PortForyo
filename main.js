@@ -11,6 +11,7 @@ const aboutSection = document.getElementById("about");
 const aboutList = document.getElementById("about-list");
 
 const worksFilterStatus = document.getElementById("works-filter-status");
+const sidebarWorks = document.getElementById("sidebar-works");
 const listEl = document.getElementById("works-list");
 const detailSection = document.getElementById("work-detail");
 const detailTitle = document.getElementById("detail-title");
@@ -343,11 +344,35 @@ function createFrameTimeLine(frameTime) {
  */
 function renderWorks() {
   listEl.textContent = "";
+  if (sidebarWorks) {
+    sidebarWorks.textContent = "";
+    sidebarWorks.hidden = true;
+  }
 
   const worksList = typeof WORKS !== "undefined" && Array.isArray(WORKS) ? WORKS : [];
   if (worksList.length === 0) {
     listEl.appendChild(createTextParagraph("制作実績が登録されていません。"));
     return;
+  }
+
+  if (sidebarWorks) {
+    const heading = document.createElement("p");
+    heading.className = "sidebar-works-label";
+    heading.textContent = "Works Index";
+    sidebarWorks.appendChild(heading);
+
+    const navList = document.createElement("div");
+    navList.className = "sidebar-works-list";
+    worksList.forEach((work) => {
+      const linkBtn = document.createElement("button");
+      linkBtn.type = "button";
+      linkBtn.className = "sidebar-work-btn";
+      linkBtn.textContent = work.title || "無題の作品";
+      linkBtn.addEventListener("click", () => showDetail(work));
+      navList.appendChild(linkBtn);
+    });
+    sidebarWorks.appendChild(navList);
+    sidebarWorks.hidden = false;
   }
 
   worksList.forEach((work, index) => {

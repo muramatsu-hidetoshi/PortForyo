@@ -10,6 +10,7 @@ const historyList = document.getElementById("history-list");
 const aboutSection = document.getElementById("about");
 const aboutList = document.getElementById("about-list");
 
+const worksFilterStatus = document.getElementById("works-filter-status");
 const listEl = document.getElementById("works-list");
 const detailSection = document.getElementById("work-detail");
 const detailTitle = document.getElementById("detail-title");
@@ -20,6 +21,8 @@ const detailOrigin = document.getElementById("detail-origin");
 const detailCommitmentWrap = document.getElementById("detail-commitment-wrap");
 const detailCommitment = document.getElementById("detail-commitment");
 const detailMedia = document.getElementById("detail-media");
+const detailChallengesWrap = document.getElementById("detail-challenges-wrap");
+const detailChallenges = document.getElementById("detail-challenges");
 const detailHighlightsWrap = document.getElementById("detail-highlights-wrap");
 const detailHighlights = document.getElementById("detail-highlights");
 const detailLinksWrap = document.getElementById("detail-links-wrap");
@@ -145,11 +148,94 @@ function createTechBadges(techList, maxCount) {
 }
 
 /**
- * 一覧カード用のサムネイル枠（未設定・読込失敗時はプレースホルダ）を生成する
+ * 作品の技術配列が指定スキルと一致するか判定する
  * @param {WorkItem} work
+ * @param {string} skillName
+ * @returns {boolean}
+ */
+function doesWorkMatchSkill(work, skillName) {
+  const target = skillName.trim().toLowerCase();
+  if (!target || !work || !Array.isArray(work.tech)) return false;
+
+  return work.tech.some((rawTech) => {
+    const t = String(rawTech).trim().toLowerCase();
+    if (t === target) return true;
+    if (t.startsWith(target)) {
+      const next = t.charAt(target.length);
+      if (next === " " || next === "(" || next === "/" || /[0-9]/.test(next)) {
+        return true;
+      }
+    }
+    if (target === "sol2" && t.includes("sol2")) return true;
+    if (target === "dear imgui" && t.includes("imgui")) return true;
+    return false;
+  });
+}
+
+/**
+ * 指定スキルを使う登録作品が 1 件以上あるか判定する
+ * @param {string} skillName
+ * @returns {boolean}
+ */
+function hasMatchingWorks(skillName) {
+  const worksList = typeof WORKS !== "undefined" && Array.isArray(WORKS) ? WORKS : [];
+  return worksList.some((w) => doesWorkMatchSkill(w, skillName));
+}
+
+let activeSkillFilter = null;
+
+/**
+ * スキル選択による作品カードのハイライト状態を更新する
+ * @param {string | null} skillName
+ */
+function setSkillFilter(skillName) {
+  activeSkillFilter = skillName || null;
+
+  document.querySelectorAll(".skill-badge.is-linkable").forEach((btn) => {
+    const isPressed = activeSkillFilter !== null && btn.dataset.skillName === activeSkillFilter;
+    btn.setAttribute("aria-pressed", String(isPressed));
+  });
+
+  const worksList = typeof WORKS !== "undefined" && Array.isArray(WORKS) ? WORKS : [];
+  const cards = listEl.querySelectorAll(".work-item");
+  cards.forEach((card, idx) => {
+    const work = worksList[idx];
+    if (!activeSkillFilter) {
+      card.classList.remove("is-matched", "is-dimmed");
+      return;
+    }
+    const matched = doesWorkMatchSkill(work, activeSkillFilter);
+    card.classList.toggle("is-matched", matched);
+    card.classList.toggle("is-dimmed", !matched);
+  });
+
+  if (!worksFilterStatus) return;
+  worksFilterStatus.textContent = "";
+  if (!activeSkillFilter) {
+    worksFilterStatus.hidden = true;
+    return;
+  }
+
+  const label = document.createElement("span");
+  label.textContent = `${activeSkillFilter} を使用している作品を強調表示中`;
+
+  const clearBtn = document.createElement("button");
+  clearBtn.type = "button";
+  clearBtn.className = "btn-secondary filter-clear-btn";
+  clearBtn.textContent = "解除";
+  clearBtn.addEventListener("click", () => setSkillFilter(null));
+
+  worksFilterStatus.append(label, clearBtn);
+  worksFilterStatus.hidden = false;
+}
+
+/**
+ * 一覧カード用のサムネイル枠（代表作かつ PC 表示時は自動再生動画ビューポート）を生成する
+ * @param {WorkItem} work
+ * @param {boolean} [isFeatured]
  * @returns {HTMLDivElement}
  */
-function createWorkThumbnail(work) {
+function createWorkThumbnail(work, isFeatured) {
   const wrap = document.createElement("div");
   wrap.className = "work-thumb";
 
@@ -163,19 +249,93 @@ function createWorkThumbnail(work) {
     wrap.appendChild(placeholder);
   };
 
-  const thumbPath = work.media && work.media.thumbnail;
-  if (isSafeUrl(thumbPath)) {
-    const img = document.createElement("img");
-    img.src = thumbPath.trim();
-    img.alt = work.title ? `${work.title} のサムネイル` : "作品サムネイル";
-    img.loading = "lazy";
-    img.addEventListener("error", showPlaceholder);
-    wrap.appendChild(img);
-  } else {
-    showPlaceholder();
+  const showImageThumb = () => {
+    wrap.textContent = "";
+    const thumbPath = work.media && work.media.thumbnail;
+    if (isSafeUrl(thumbPath)) {
+      const img = document.createElement("img");
+      img.src = thumbPath.trim();
+      img.alt = work.title ? `${work.title} のサムネイル` : "作品サムネイル";
+      img.loading = "lazy";
+      img.addEventListener("error", showPlaceholder);
+      wrap.appendChild(img);
+    } else {
+      showPlaceholder();
+    }
+  };
+
+  const videoPath = work.media && work.media.video;
+  const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canAutoPlayVideo =
+    Boolean(isFeatured) &&
+    isDesktop &&
+    !reduceMotion &&
+    isSafeUrl(videoPath) &&
+    !extractYouTubeId(videoPath);
+
+  if (canAutoPlayVideo) {
+    const video = document.createElement("video");
+    video.src = videoPath.trim();
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    const thumbPath = work.media && work.media.thumbnail;
+    if (isSafeUrl(thumbPath)) {
+      video.poster = thumbPath.trim();
+    }
+    video.addEventListener("error", showImageThumb);
+    wrap.appendChild(video);
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              video.play().catch(() => {});
+            } else {
+              video.pause();
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      observer.observe(video);
+    } else {
+      video.play().catch(() => {});
+    }
+    return wrap;
   }
 
+  showImageThumb();
   return wrap;
+}
+
+/**
+ * フレームタイム実測値表示を生成する
+ * @param {{ before?: string, after: string, note?: string } | undefined} frameTime
+ * @returns {HTMLParagraphElement | null}
+ */
+function createFrameTimeLine(frameTime) {
+  if (!frameTime || !frameTime.after) return null;
+  const p = document.createElement("p");
+  p.className = "work-frame-time";
+
+  const val = document.createElement("code");
+  val.className = "frame-time-val";
+  val.textContent = frameTime.before
+    ? `${frameTime.before} -> ${frameTime.after}`
+    : frameTime.after;
+  p.appendChild(val);
+
+  if (frameTime.note) {
+    const note = document.createElement("span");
+    note.className = "frame-time-note";
+    note.textContent = frameTime.note;
+    p.appendChild(note);
+  }
+  return p;
 }
 
 /**
@@ -190,7 +350,7 @@ function renderWorks() {
     return;
   }
 
-  worksList.forEach((work) => {
+  worksList.forEach((work, index) => {
     const item = document.createElement("div");
     item.className = "work-item";
     item.addEventListener("pointermove", (e) => {
@@ -199,7 +359,7 @@ function renderWorks() {
       item.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
     });
 
-    const thumb = createWorkThumbnail(work);
+    const thumb = createWorkThumbnail(work, index === 0);
     thumb.addEventListener("click", () => showDetail(work));
 
     const title = document.createElement("h3");
@@ -208,6 +368,8 @@ function renderWorks() {
 
     const metaParts = [work.period, work.teamSize].filter(Boolean);
     const metaText = metaParts.join(" | ");
+
+    const frameTimeEl = createFrameTimeLine(work.frameTime);
 
     const summary = createTextParagraph(work.summary || "");
     summary.className = "work-summary";
@@ -232,6 +394,7 @@ function renderWorks() {
       metaP.className = "work-meta-line";
       cardBody.appendChild(metaP);
     }
+    if (frameTimeEl) cardBody.appendChild(frameTimeEl);
     cardBody.appendChild(summary);
     if (techBadges) cardBody.appendChild(techBadges);
     cardBody.appendChild(actions);
@@ -379,12 +542,14 @@ function renderParagraphBlock(containerEl, wrapEl, content) {
 }
 
 /**
- * 詳細パネルの技術的工夫点リストを描画する（「見出し：本文」形式は見出しを強調）
- * @param {string[] | undefined} highlights
+ * 詳細パネルの「見出し：本文」形式リストを描画する（課題・工夫点共通）
+ * @param {HTMLElement} listTargetEl
+ * @param {HTMLElement} wrapEl
+ * @param {string[] | undefined} rawItems
  */
-function renderDetailHighlights(highlights) {
-  detailHighlights.textContent = "";
-  const items = Array.isArray(highlights) ? highlights.filter(Boolean) : [];
+function renderTitleBodyList(listTargetEl, wrapEl, rawItems) {
+  listTargetEl.textContent = "";
+  const items = Array.isArray(rawItems) ? rawItems.filter(Boolean) : [];
   items.forEach((text) => {
     const li = document.createElement("li");
     const sepIndex = text.indexOf("：");
@@ -401,9 +566,9 @@ function renderDetailHighlights(highlights) {
     } else {
       li.textContent = text;
     }
-    detailHighlights.appendChild(li);
+    listTargetEl.appendChild(li);
   });
-  detailHighlightsWrap.hidden = items.length === 0;
+  wrapEl.hidden = items.length === 0;
 }
 
 /**
@@ -452,7 +617,8 @@ function showDetail(work) {
   renderParagraphBlock(detailOrigin, detailOriginWrap, work.origin);
   renderParagraphBlock(detailCommitment, detailCommitmentWrap, work.commitment);
   renderDetailMedia(work);
-  renderDetailHighlights(work.highlights);
+  renderTitleBodyList(detailChallenges, detailChallengesWrap, work.challenges);
+  renderTitleBodyList(detailHighlights, detailHighlightsWrap, work.highlights);
   renderDetailLinks(work.links);
 
   detailSection.hidden = false;
@@ -501,8 +667,19 @@ function createSkillBadge(entry) {
   const period = typeof entry === "object" && entry && entry.period ? entry.period : "";
   if (!name) return null;
 
-  const badge = document.createElement("span");
-  badge.className = "skill-badge";
+  const linkable = hasMatchingWorks(name);
+  const badge = document.createElement(linkable ? "button" : "span");
+  badge.className = linkable ? "skill-badge is-linkable" : "skill-badge";
+
+  if (linkable) {
+    badge.type = "button";
+    badge.dataset.skillName = name;
+    badge.setAttribute("aria-pressed", "false");
+    badge.title = `${name} を使用した作品をハイライト`;
+    badge.addEventListener("click", () => {
+      setSkillFilter(activeSkillFilter === name ? null : name);
+    });
+  }
 
   const key = name.trim().toLowerCase();
   const iconSpec = SKILL_ICON_MAP[key];
@@ -626,27 +803,62 @@ function renderProfileLinks(links) {
  * 自己開示（About）項目を描画する
  * @param {AboutItem[] | undefined} aboutItems
  */
-function renderAbout(aboutItems) {
+/**
+ * 自己開示（About）項目を ImGui インスペクター風の折りたたみグループとして描画する
+ * @param {Array<AboutItem | AboutGroup> | undefined} aboutEntries
+ */
+function renderAbout(aboutEntries) {
   aboutList.textContent = "";
-  const validItems = Array.isArray(aboutItems)
-    ? aboutItems.filter((item) => item && item.label && item.value)
-    : [];
+  const raw = Array.isArray(aboutEntries) ? aboutEntries : [];
 
-  validItems.forEach((item) => {
-    const row = document.createElement("div");
-    row.className = "about-item";
+  const groups = [];
+  const flatItems = [];
+  raw.forEach((entry) => {
+    if (!entry) return;
+    if (entry.group && Array.isArray(entry.items)) {
+      const valid = entry.items.filter((i) => i && i.label && i.value);
+      if (valid.length > 0) {
+        groups.push({ group: entry.group, open: entry.open !== false, items: valid });
+      }
+    } else if (entry.label && entry.value) {
+      flatItems.push(entry);
+    }
+  });
+  if (flatItems.length > 0) {
+    groups.unshift({ group: "Profile", open: true, items: flatItems });
+  }
 
-    const dt = document.createElement("dt");
-    dt.textContent = item.label;
+  groups.forEach((grp) => {
+    const details = document.createElement("details");
+    details.className = "inspector-group";
+    if (grp.open) details.open = true;
 
-    const dd = document.createElement("dd");
-    dd.textContent = item.value;
+    const summary = document.createElement("summary");
+    summary.className = "inspector-header";
+    summary.textContent = grp.group;
 
-    row.append(dt, dd);
-    aboutList.appendChild(row);
+    const dl = document.createElement("dl");
+    dl.className = "about-list";
+
+    grp.items.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "about-item";
+
+      const dt = document.createElement("dt");
+      dt.textContent = item.label;
+
+      const dd = document.createElement("dd");
+      dd.textContent = item.value;
+
+      row.append(dt, dd);
+      dl.appendChild(row);
+    });
+
+    details.append(summary, dl);
+    aboutList.appendChild(details);
   });
 
-  aboutSection.hidden = validItems.length === 0;
+  aboutSection.hidden = groups.length === 0;
   const aboutNavLink = document.querySelector('.page-nav a[href="#about"]');
   if (aboutNavLink) aboutNavLink.hidden = aboutSection.hidden;
 }
@@ -675,15 +887,15 @@ function renderProfile() {
   renderAbout(PROFILE.about);
 }
 
-const WORLD_STYLE_KEY = "portfolio_world_style";
-const VALID_WORLD_STYLES = new Set(["studio", "dark", "comic", "terminal"]);
+const WORLD_STYLE_KEY = "portfolio_world_style_v2";
+const VALID_WORLD_STYLES = new Set(["gbuffer", "shader-graph", "action-frame"]);
 
 /**
  * サイト全体の WorldStyle（テーマ・画風）を切り替える
  * @param {string} styleName
  */
 function setWorldStyle(styleName) {
-  const target = VALID_WORLD_STYLES.has(styleName) ? styleName : "dark";
+  const target = VALID_WORLD_STYLES.has(styleName) ? styleName : "gbuffer";
   document.documentElement.dataset.worldStyle = target;
 
   document.querySelectorAll(".style-btn").forEach((btn) => {
@@ -702,18 +914,18 @@ function setWorldStyle(styleName) {
  * WorldStyle 切替ボタンと保存済みスタイルを初期化する
  */
 function initWorldStyle() {
-  let saved = "dark";
+  let saved = "gbuffer";
   try {
-    saved = localStorage.getItem(WORLD_STYLE_KEY) || "dark";
+    saved = localStorage.getItem(WORLD_STYLE_KEY) || "gbuffer";
   } catch (_) {
-    saved = "dark";
+    saved = "gbuffer";
   }
 
   setWorldStyle(saved);
 
   document.querySelectorAll(".style-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      setWorldStyle(btn.dataset.styleTarget || "dark");
+      setWorldStyle(btn.dataset.styleTarget || "gbuffer");
     });
   });
 }

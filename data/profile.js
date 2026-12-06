@@ -20,19 +20,24 @@
  * @property {string} label - 項目名（例: "好きなゲーム"）
  * @property {string} value - 内容
  *
+ * @typedef {Object} AboutGroup
+ * @property {string} group - インスペクターのグループ名
+ * @property {boolean} [open] - 初期展開状態（デフォルト true）
+ * @property {AboutItem[]} items - グループ内の項目一覧
+ *
  * @typedef {Object} ProfileData
  * @property {string} name - 氏名 / ハンドルネーム
  * @property {string} role - 志望職種・肩書き
  * @property {string} bio - ヘッダー用の短い自己紹介文
  * @property {ProfileLink[]} [links] - 外部リンク・連絡先一覧
- * @property {AboutItem[]} [about] - 人柄・趣味・開発スタンス一覧
+ * @property {Array<AboutItem | AboutGroup>} [about] - 人柄・趣味・開発スタンス一覧
  * @property {SkillGroup[]} skills - カテゴリ別スキル一覧
  * @property {HistoryItem[]} history - 経歴・受賞歴・資格一覧
  */
 
 /** @type {ProfileData} */
 const PROFILE = {
-  name: "田中太郎 / Tanaka Taro",
+  name: "村松 秀哉 / ムラマツ ヒデトシ",
   role: "HAL東京 ゲーム4年制学科（2028年3月卒業予定） / Game Programmer",
   bio: "C++ と DirectX 11 / HLSL を中心に、ゲームロジックからエンジン設計・シェーダー開発まで幅広く取り組んでいます。",
   links: [
@@ -42,36 +47,54 @@ const PROFILE = {
   ],
   about: [
     {
-      label: "開発スタンス・志向",
-      value: "ロジック・エンジン基盤・シェーダーの垣根なく幅広く関わりたいと考えています。開発で大事にしているのは「あきらめないこと」。"
+      group: "Stance & Values（開発スタンス・価値観）",
+      open: true,
+      items: [
+        {
+          label: "開発スタンス・志向",
+          value: "ロジック・エンジン基盤・シェーダーの垣根なく幅広く関わりたいと考えています。開発で大事にしているのは「あきらめないこと」。"
+        },
+        {
+          label: "尊敬する人",
+          value: "信念のために一歩一歩、延々と楔を打ち続けられるような人"
+        }
+      ]
     },
     {
-      label: "尊敬する人",
-      value: "信念のために一歩一歩、延々と楔を打ち続けられるような人"
+      group: "Games & Media（ゲーム・映像・漫画）",
+      open: true,
+      items: [
+        {
+          label: "好きなジャンル",
+          value: "アクションゲーム"
+        },
+        {
+          label: "好きなゲーム内システム",
+          value: "ジャストパリィ"
+        },
+        {
+          label: "好きなゲーム(プレイ時間)",
+          value: "SEKIRO (96.8h) / スレスパ2 (378h) / ドラゴンクエスト11S (60h) / セフィリア (168h)"
+        },
+        {
+          label: "好きな作品（映像・漫画）",
+          value: "映画：ジョン・ウィック / ドラマ：グッド・ドクター / アニメ・漫画：Dr.STONE"
+        }
+      ]
     },
     {
-      label: "好きなジャンル",
-      value: "アクションゲーム"
-    },
-    {
-      label: "好きなゲーム内システム",
-      value: "ジャストパリィ"
-    },
-    {
-      label: "好きなゲーム(プレイ時間)",
-      value: "SEKIRO (96.8h) / スレスパ2 (378h) / ドラゴンクエスト11S (60h) / セフィリア (168h)"
-    },
-    {
-      label: "好きな作品（映像・漫画）",
-      value: "映画：ジョン・ウィック / ドラマ：グッド・ドクター / アニメ・漫画：Dr.STONE"
-    },
-    {
-      label: "趣味・パーソナル",
-      value: "ゲーム、ランチ巡り、ドラマ・映画鑑賞 / 好きな惣菜：塩からあげ / 飲み物：ソルティライチ / ラーメン：らーめんはな火屋のちゃーしゅーめん（醤油） / 飲食店：金太郎 / 季節：春（暑くもなく寒くもない気温） / 身長：170cm"
-    },
-    {
-      label: "私に合わなかったもの",
-      value: "個人経営の飲食店の辛い物 / ナス / 大きく切ってあるキノコ / なにかを諦めること"
+      group: "Personal & Dislikes（趣味・苦手なもの）",
+      open: true,
+      items: [
+        {
+          label: "趣味・パーソナル",
+          value: "ゲーム、ランチ巡り、ドラマ・映画鑑賞 / 好きな惣菜：塩からあげ / 飲み物：ソルティライチ / ラーメン：らーめんはな火屋のちゃーしゅーめん（醤油） / 飲食店：金太郎 / 季節：春（暑くもなく寒くもない気温） / 身長：170cm"
+        },
+        {
+          label: "私に合わなかったもの",
+          value: "個人経営の飲食店の辛い物 / ナス / 大きく切ってあるキノコ / なにかを諦めること"
+        }
+      ]
     }
   ],
   skills: [

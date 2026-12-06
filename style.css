@@ -1,77 +1,58 @@
 :root,
-:root[data-world-style="dark"] {
-  --bg: #0c0c0e;
-  --surface: #141418;
-  --surface-subtle: #1c1c22;
-  --text: #f4f4f5;
-  --text-muted: #a1a1aa;
-  --border: #27272a;
-  --accent: #f59e0b;
-  --accent-hover: #d97706;
-  --accent-contrast: #0c0c0e;
-  --accent-soft: rgba(245, 158, 11, 0.12);
-  --accent-border: rgba(245, 158, 11, 0.38);
+:root[data-world-style="gbuffer"] {
+  --bg: #2a2a2d;
+  --surface: #343438;
+  --surface-subtle: #3e3e44;
+  --text: #e8e8ea;
+  --text-muted: #a6a6b2;
+  --border: #4a4a52;
+  --accent: #8080ff;
+  --accent-hover: #9999ff;
+  --accent-contrast: #141418;
+  --accent-soft: rgba(128, 128, 255, 0.14);
+  --accent-border: rgba(128, 128, 255, 0.45);
   --border-width: 1px;
-  --radius: 2px;
-  --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-  --card-shadow-hover: 0 16px 36px rgba(245, 158, 11, 0.12);
+  --radius: 0px;
+  --card-shadow: none;
+  --card-shadow-hover: none;
   --font-main: "Space Grotesk", "IBM Plex Sans JP", "Segoe UI", "Hiragino Sans", sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
 }
 
-:root[data-world-style="studio"] {
-  --bg: #ecece9;
-  --surface: #ffffff;
-  --surface-subtle: #e2e2de;
-  --text: #111111;
-  --text-muted: #52525b;
-  --border: #d4d4d0;
-  --accent: #c2410c;
-  --accent-hover: #9a3412;
-  --accent-contrast: #ffffff;
-  --accent-soft: rgba(194, 65, 12, 0.09);
-  --accent-border: rgba(194, 65, 12, 0.35);
-  --border-width: 1px;
-  --radius: 2px;
-  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-  --card-shadow-hover: 0 14px 28px rgba(17, 17, 17, 0.08);
-}
-
-:root[data-world-style="comic"] {
-  --bg: #fef9c3;
-  --surface: #ffffff;
-  --surface-subtle: #fef08a;
-  --text: #18181b;
-  --text-muted: #3f3f46;
-  --border: #18181b;
-  --accent: #e11d48;
-  --accent-hover: #be123c;
-  --accent-contrast: #ffffff;
-  --accent-soft: #ffe4e6;
-  --accent-border: #18181b;
-  --border-width: 2px;
-  --radius: 0px;
-  --card-shadow: 4px 4px 0 #18181b;
-  --card-shadow-hover: 7px 7px 0 #18181b;
-}
-
-:root[data-world-style="terminal"] {
-  --bg: #060b08;
-  --surface: #0c1410;
-  --surface-subtle: #132019;
-  --text: #dcfce7;
-  --text-muted: #86efac;
-  --border: #1f3b2c;
-  --accent: #22c55e;
-  --accent-hover: #16a34a;
-  --accent-contrast: #060b08;
-  --accent-soft: rgba(34, 197, 94, 0.14);
-  --accent-border: rgba(34, 197, 94, 0.45);
+:root[data-world-style="shader-graph"] {
+  --bg: #18191c;
+  --surface: #202227;
+  --surface-subtle: #282b32;
+  --text: #eef0f4;
+  --text-muted: #98a0ad;
+  --border: #333741;
+  --accent: #2dd4bf;
+  --accent-hover: #14b8a6;
+  --accent-contrast: #101214;
+  --accent-soft: rgba(45, 212, 191, 0.12);
+  --accent-border: rgba(45, 212, 191, 0.4);
   --border-width: 1px;
   --radius: 0px;
-  --card-shadow: 0 0 0 1px rgba(34, 197, 94, 0.12);
-  --card-shadow-hover: 0 0 22px rgba(34, 197, 94, 0.22);
-  --font-main: "JetBrains Mono", "Cascadia Code", "Consolas", "Hiragino Sans", monospace;
+  --card-shadow: none;
+  --card-shadow-hover: none;
+}
+
+:root[data-world-style="action-frame"] {
+  --bg: #141416;
+  --surface: #1b1b1f;
+  --surface-subtle: #242429;
+  --text: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --border: #2e2e35;
+  --accent: #ef4444;
+  --accent-hover: #dc2626;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(239, 68, 68, 0.12);
+  --accent-border: rgba(239, 68, 68, 0.45);
+  --border-width: 1px;
+  --radius: 0px;
+  --card-shadow: none;
+  --card-shadow-hover: none;
 }
 
 html {
@@ -91,6 +72,13 @@ body {
   font-family: var(--font-main);
   line-height: 1.7;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+:root[data-world-style="shader-graph"] body {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 .page-shell {
@@ -282,6 +270,37 @@ button:active {
   color: var(--text-muted);
 }
 
+.work-item.is-dimmed {
+  opacity: 0.32;
+}
+
+.work-item.is-matched {
+  border-color: var(--accent);
+}
+
+.works-filter-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  margin-bottom: 16px;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  font-size: 0.86rem;
+  color: var(--text);
+}
+
+.works-filter-status[hidden] {
+  display: none;
+}
+
+.filter-clear-btn {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
 /* Works Grid */
 .works-grid {
   display: grid;
@@ -329,117 +348,75 @@ button:active {
   box-shadow: var(--card-shadow-hover);
 }
 
-/* 1. Studio: 斜めの光沢スイープ */
-@keyframes sheenSweep {
-  0% {
-    opacity: 0;
-    transform: translateX(-130%) skewX(-18deg);
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(160%) skewX(-18deg);
-  }
-}
-
-:root[data-world-style="studio"] .work-item:hover {
-  transform: translateY(-3px);
-}
-
-:root[data-world-style="studio"] .work-item::after {
-  inset: 0;
-  z-index: 2;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.65) 50%,
-    transparent 100%
-  );
-  transform: translateX(-130%) skewX(-18deg);
-}
-
-:root[data-world-style="studio"] .work-item:hover::after {
-  animation: sheenSweep 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-/* 2. Engine Dark: マウス追従 Point Light ＋ 四隅 HUD コーナーブラケット */
-:root[data-world-style="dark"] .work-item::before {
+/* 1. G-Buffer: ビューポート・コーナーブラケット ＋ 法線マップ光点 */
+:root[data-world-style="gbuffer"] .work-item::before {
   inset: 0;
   z-index: 0;
   background: radial-gradient(
     320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(245, 158, 11, 0.14),
+    rgba(128, 128, 255, 0.14),
     transparent 70%
   );
   transition: opacity 0.25s ease;
 }
 
-:root[data-world-style="dark"] .work-item:hover::before {
+:root[data-world-style="gbuffer"] .work-item:hover::before {
   opacity: 1;
 }
 
-:root[data-world-style="dark"] .work-item::after {
-  inset: 14px;
+:root[data-world-style="gbuffer"] .work-item::after {
+  inset: 12px;
   z-index: 2;
   background:
-    linear-gradient(var(--accent), var(--accent)) top left / 14px 2px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) top left / 2px 14px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) top right / 14px 2px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) top right / 2px 14px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) bottom left / 14px 2px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) bottom left / 2px 14px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) bottom right / 14px 2px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) bottom right / 2px 14px no-repeat;
-  transition: inset 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    linear-gradient(var(--accent), var(--accent)) top left / 12px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top left / 2px 12px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / 12px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / 2px 12px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / 12px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / 2px 12px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / 12px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / 2px 12px no-repeat;
+  transition: inset 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 
-:root[data-world-style="dark"] .work-item:hover::after {
-  inset: 6px;
+:root[data-world-style="gbuffer"] .work-item:hover::after {
+  inset: 5px;
   opacity: 1;
 }
 
-/* 3. Comic / Toon: コマ飛び出しバウンド ＋ ハードシャドウ拡大 */
-@keyframes comicSnap {
-  0% {
-    transform: translate(0, 0);
-  }
-  55% {
-    transform: translate(-5px, -6px);
-  }
-  100% {
-    transform: translate(-3px, -4px);
-  }
+/* 2. Shader Graph: 入出力ポート端子 */
+:root[data-world-style="shader-graph"] .work-item {
+  overflow: visible;
+  border-top: 2px solid var(--accent);
 }
 
-:root[data-world-style="comic"] .work-item:hover {
-  transform: translate(-3px, -4px);
-  box-shadow: 8px 8px 0 #18181b;
-  animation: comicSnap 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* 4. Terminal: 走査線 ＋ '>' カーソル */
-:root[data-world-style="terminal"] .work-item::after {
-  inset: 0;
-  z-index: 2;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(34, 197, 94, 0.06) 0px,
-    rgba(34, 197, 94, 0.06) 1px,
-    transparent 1px,
-    transparent 4px
-  );
-  transition: opacity 0.2s ease;
-}
-
-:root[data-world-style="terminal"] .work-item:hover::after {
+:root[data-world-style="shader-graph"] .work-item::before,
+:root[data-world-style="shader-graph"] .work-item::after {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  border: 2px solid var(--accent);
+  top: 26px;
   opacity: 1;
+  z-index: 3;
 }
 
-:root[data-world-style="terminal"] .work-item:hover .work-title::before {
-  content: "> ";
-  color: var(--accent);
+:root[data-world-style="shader-graph"] .work-item::before {
+  left: -5px;
+}
+
+:root[data-world-style="shader-graph"] .work-item::after {
+  right: -5px;
+}
+
+/* 3. Action Frame: パリィ閃光レッドライン */
+:root[data-world-style="action-frame"] .work-item {
+  border-left: 3px solid var(--border);
+}
+
+:root[data-world-style="action-frame"] .work-item:hover {
+  border-left-color: var(--accent);
 }
 
 .work-thumb {
@@ -453,7 +430,8 @@ button:active {
   cursor: pointer;
 }
 
-.work-thumb img {
+.work-thumb img,
+.work-thumb video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -491,10 +469,30 @@ button:active {
 }
 
 .work-meta-line {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-size: 0.82rem;
   font-family: var(--font-mono);
   color: var(--text-muted);
+}
+
+.work-frame-time {
+  margin: 0 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  font-size: 0.84rem;
+}
+
+.frame-time-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.frame-time-note {
+  color: var(--text-muted);
+  font-size: 0.8rem;
 }
 
 .work-summary {
@@ -521,7 +519,6 @@ button:active {
   background-color: var(--accent-soft);
   color: var(--accent);
   border: 1px solid var(--accent-border);
-  font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -581,8 +578,23 @@ button:active {
   background-color: var(--surface-subtle);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius);
+  color: var(--text);
   font-size: 0.9rem;
   font-weight: 500;
+}
+
+.skill-badge.is-linkable {
+  cursor: pointer;
+}
+
+.skill-badge.is-linkable:hover {
+  border-color: var(--accent);
+}
+
+.skill-badge.is-linkable[aria-pressed="true"] {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .skill-icon {
@@ -634,7 +646,53 @@ button:active {
   color: var(--text-muted);
 }
 
-/* About */
+/* About (ImGui Inspector Style) */
+.inspector-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.inspector-group {
+  border: var(--border-width) solid var(--border);
+  background-color: var(--surface);
+}
+
+.inspector-header {
+  list-style: none;
+  cursor: pointer;
+  padding: 9px 14px;
+  background-color: var(--surface-subtle);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+}
+
+.inspector-header::-webkit-details-marker {
+  display: none;
+}
+
+.inspector-header::before {
+  content: "▸";
+  color: var(--accent);
+  font-size: 0.9em;
+}
+
+.inspector-group[open] > .inspector-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.inspector-group[open] > .inspector-header::before {
+  content: "▾";
+}
+
+.inspector-group .about-list {
+  padding: 4px 14px;
+}
+
 .about-list {
   margin: 0;
   display: grid;
@@ -846,6 +904,18 @@ button:active {
   color: var(--text-muted);
 }
 
+.detail-challenges-list {
+  list-style: none;
+  padding-left: 0 !important;
+}
+
+.detail-challenges-list li {
+  background-color: var(--surface-subtle);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
 .detail-media {
   margin-bottom: 20px;
 }
@@ -978,7 +1048,14 @@ button:active {
 }
 
 @media (min-width: 960px) {
-  .page-shell {
+  :root[data-world-style="shader-graph"] body {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.page-shell {
     display: grid;
     grid-template-columns: 310px minmax(0, 1fr);
     gap: 52px;

@@ -36,7 +36,7 @@ const WORKS = [
   {
     id: "easly-engine",
     title: "EaslyEngine (イージリーエンジン)",
-    summary: "C++17 と DirectX 11 でゼロから開発した自作 3D ゲームエンジン。Deferred Shading、Compute Shader による GPGPU、空間ごとに画風を切り替える WorldStyle、手触り演出を一括制御する Juice システムを備えています。",
+    summary: "C++17 と DirectX 11 でゼロから自作した 3D ゲームエンジン。空間ごとの画風切り替えや、振動・ヒットストップなどの「手触り演出」を手軽に組み込めます。",
     tech: ["C++17", "DirectX 11", "HLSL", "Compute Shader", "C# (.NET hostfxr)", "Lua / sol2", "Dear ImGui", "FMOD", "Assimp"],
     period: "2026.06 - 現在（約6ヶ月）",
     teamSize: "個人制作",
@@ -74,7 +74,7 @@ const WORKS = [
   {
     id: "lighting-simulation",
     title: "LightingSimulation (DirectX 11)",
-    summary: "C++20 と DirectX 11 / HLSL で構築した、物理ベースレンダリング（PBR）と 2.5D セルルック表現をリアルタイムに組み合わせ・比較検証できる 10 パス構成のライティング実験サンドボックスです。",
+    summary: "リアルな質感表現（PBR）とアニメ調の陰影表現（2.5D セルルック）をリアルタイムに組み合わせ・比較検証できるライティング実験ツールです。",
     tech: [
       "C++20",
       "DirectX 11",

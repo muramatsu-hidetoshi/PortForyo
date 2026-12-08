@@ -39,7 +39,7 @@
 const PROFILE = {
   name: "村松 秀哉 / ムラマツ ヒデトシ",
   role: "HAL東京 ゲーム4年制学科（2028年3月卒業予定） / Game Programmer",
-  bio: "C++ と DirectX 11 / HLSL を中心に、ゲームロジックからエンジン設計・シェーダー開発まで幅広く取り組んでいます。",
+  bio: "C++ / DirectX 11 を軸に、ゲームの面白さを支える基盤（エンジン・描画・手触り演出）を一貫して作っています。",
   links: [
     { label: "GitHub", url: "https://github.com/muramatsu-hidetoshi" },
     { label: "X (Twitter)", url: "https://x.com/hidetoshi_dev" },
@@ -62,7 +62,7 @@ const PROFILE = {
     },
     {
       group: "Games & Media（ゲーム・映像・漫画）",
-      open: true,
+      open: false,
       items: [
         {
           label: "好きなジャンル",
@@ -84,7 +84,7 @@ const PROFILE = {
     },
     {
       group: "Personal & Dislikes（趣味・苦手なもの）",
-      open: true,
+      open: false,
       items: [
         {
           label: "趣味・パーソナル",

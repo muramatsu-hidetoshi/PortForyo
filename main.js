@@ -24,8 +24,10 @@ const detailCommitment = document.getElementById("detail-commitment");
 const detailMedia = document.getElementById("detail-media");
 const detailChallengesWrap = document.getElementById("detail-challenges-wrap");
 const detailChallenges = document.getElementById("detail-challenges");
+const detailChallengesCount = document.getElementById("detail-challenges-count");
 const detailHighlightsWrap = document.getElementById("detail-highlights-wrap");
 const detailHighlights = document.getElementById("detail-highlights");
+const detailHighlightsCount = document.getElementById("detail-highlights-count");
 const detailLinksWrap = document.getElementById("detail-links-wrap");
 const detailLinks = document.getElementById("detail-links");
 const closeBtn = document.getElementById("close-detail");
@@ -376,15 +378,16 @@ function renderWorks() {
   }
 
   worksList.forEach((work, index) => {
+    const isFeatured = index === 0;
     const item = document.createElement("div");
-    item.className = "work-item";
+    item.className = isFeatured ? "work-item is-featured" : "work-item";
     item.addEventListener("pointermove", (e) => {
       const rect = item.getBoundingClientRect();
       item.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
       item.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
     });
 
-    const thumb = createWorkThumbnail(work, index === 0);
+    const thumb = createWorkThumbnail(work, isFeatured);
     thumb.addEventListener("click", () => showDetail(work));
 
     const title = document.createElement("h3");
@@ -399,7 +402,7 @@ function renderWorks() {
     const summary = createTextParagraph(work.summary || "");
     summary.className = "work-summary";
 
-    const techBadges = createTechBadges(work.tech, 5);
+    const techBadges = createTechBadges(work.tech, 3);
 
     const actions = document.createElement("div");
     actions.className = "work-card-actions";
@@ -412,6 +415,13 @@ function renderWorks() {
 
     const cardBody = document.createElement("div");
     cardBody.className = "work-card-body";
+
+    if (isFeatured) {
+      const featuredBadge = document.createElement("span");
+      featuredBadge.className = "work-featured-label";
+      featuredBadge.textContent = "代表作・注目実績";
+      cardBody.appendChild(featuredBadge);
+    }
 
     cardBody.appendChild(title);
     if (metaText) {
@@ -571,8 +581,9 @@ function renderParagraphBlock(containerEl, wrapEl, content) {
  * @param {HTMLElement} listTargetEl
  * @param {HTMLElement} wrapEl
  * @param {string[] | undefined} rawItems
+ * @param {HTMLElement | null} [countEl]
  */
-function renderTitleBodyList(listTargetEl, wrapEl, rawItems) {
+function renderTitleBodyList(listTargetEl, wrapEl, rawItems, countEl) {
   listTargetEl.textContent = "";
   const items = Array.isArray(rawItems) ? rawItems.filter(Boolean) : [];
   items.forEach((text) => {
@@ -594,6 +605,12 @@ function renderTitleBodyList(listTargetEl, wrapEl, rawItems) {
     listTargetEl.appendChild(li);
   });
   wrapEl.hidden = items.length === 0;
+  if ("open" in wrapEl) {
+    wrapEl.open = false;
+  }
+  if (countEl) {
+    countEl.textContent = items.length > 0 ? `${items.length}件 — クリックで詳細を見る` : "";
+  }
 }
 
 /**
@@ -642,8 +659,8 @@ function showDetail(work) {
   renderParagraphBlock(detailOrigin, detailOriginWrap, work.origin);
   renderParagraphBlock(detailCommitment, detailCommitmentWrap, work.commitment);
   renderDetailMedia(work);
-  renderTitleBodyList(detailChallenges, detailChallengesWrap, work.challenges);
-  renderTitleBodyList(detailHighlights, detailHighlightsWrap, work.highlights);
+  renderTitleBodyList(detailChallenges, detailChallengesWrap, work.challenges, detailChallengesCount);
+  renderTitleBodyList(detailHighlights, detailHighlightsWrap, work.highlights, detailHighlightsCount);
   renderDetailLinks(work.links);
 
   detailSection.hidden = false;

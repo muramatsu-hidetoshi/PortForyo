@@ -1,16 +1,16 @@
 :root,
 :root[data-world-style="gbuffer"] {
-  --bg: #2a2a2d;
-  --surface: #343438;
-  --surface-subtle: #3e3e44;
-  --text: #e8e8ea;
-  --text-muted: #a6a6b2;
-  --border: #4a4a52;
-  --accent: #8080ff;
-  --accent-hover: #9999ff;
-  --accent-contrast: #141418;
-  --accent-soft: rgba(128, 128, 255, 0.14);
-  --accent-border: rgba(128, 128, 255, 0.45);
+  --bg: #16181d;
+  --surface: #1f2229;
+  --surface-subtle: #272b34;
+  --text: #e4e7ee;
+  --text-muted: #9ca3b2;
+  --border: #313642;
+  --accent: #7c8cff;
+  --accent-hover: #93a0ff;
+  --accent-contrast: #0f1117;
+  --accent-soft: rgba(124, 140, 255, 0.12);
+  --accent-border: rgba(124, 140, 255, 0.36);
   --border-width: 1px;
   --radius: 0px;
   --card-shadow: none;
@@ -66,11 +66,11 @@ html {
 body {
   margin: 0;
   width: 100%;
-  padding: clamp(24px, 3vw, 48px) clamp(20px, 4vw, 64px) 72px;
+  padding: clamp(28px, 4vw, 56px) clamp(20px, 5vw, 72px) 88px;
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-main);
-  line-height: 1.7;
+  line-height: 1.8;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -83,6 +83,12 @@ body {
 
 .page-shell {
   display: block;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+main {
+  max-width: 900px;
 }
 
 button {
@@ -254,7 +260,7 @@ button:active {
 
 /* Sections */
 .section {
-  margin-bottom: 64px;
+  margin-bottom: 84px;
 }
 
 .section-title {
@@ -273,6 +279,13 @@ button:active {
   font-size: 0.86rem;
   font-weight: 500;
   color: var(--text-muted);
+}
+
+.section-lead {
+  margin: -10px 0 26px;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  max-width: 62ch;
 }
 
 .work-item.is-dimmed {
@@ -310,7 +323,7 @@ button:active {
 .works-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 20px;
+  gap: 24px;
 }
 
 .work-card-body {
@@ -325,7 +338,7 @@ button:active {
   background-color: var(--surface);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius);
-  padding: 18px;
+  padding: 22px;
   box-shadow: var(--card-shadow);
   display: flex;
   flex-direction: column;
@@ -333,6 +346,22 @@ button:active {
     box-shadow 0.25s ease,
     border-color 0.25s ease,
     background-color 0.3s ease;
+}
+
+.work-item.is-featured {
+  border-left: 3px solid var(--accent);
+}
+
+.work-featured-label {
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: 10px;
+  padding: 2px 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
 }
 
 .work-item > * {
@@ -481,28 +510,34 @@ button:active {
 }
 
 .work-frame-time {
-  margin: 0 0 10px;
+  margin: 4px 0 14px;
+  padding: 8px 12px;
+  background-color: var(--surface-subtle);
+  border-left: 3px solid var(--accent);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 10px;
-  font-size: 0.84rem;
+  gap: 4px 10px;
+  font-size: 0.86rem;
 }
 
 .frame-time-val {
   font-family: var(--font-mono);
   font-weight: 700;
+  font-size: 0.96rem;
   color: var(--accent);
 }
 
 .frame-time-note {
-  color: var(--text-muted);
-  font-size: 0.8rem;
+  color: var(--text);
+  font-size: 0.82rem;
 }
 
 .work-summary {
-  margin: 0 0 14px;
+  margin: 0 0 18px;
+  max-width: 62ch;
   font-size: 0.94rem;
+  line-height: 1.8;
   color: var(--text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -514,18 +549,18 @@ button:active {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .tech-badge {
   display: inline-block;
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: var(--radius);
-  background-color: var(--accent-soft);
-  color: var(--accent);
-  border: 1px solid var(--accent-border);
-  font-size: 0.78rem;
-  font-weight: 600;
+  background-color: var(--surface-subtle);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  font-size: 0.76rem;
+  font-weight: 500;
 }
 
 .tech-badge-more {
@@ -854,7 +889,8 @@ button:active {
 }
 
 .detail-summary {
-  margin: 0 0 24px;
+  margin: 0 0 26px;
+  max-width: 64ch;
   font-size: 1rem;
   line-height: 1.85;
 }
@@ -873,7 +909,8 @@ button:active {
 .detail-block p,
 .detail-block ul {
   margin: 0;
-  line-height: 1.95;
+  max-width: 64ch;
+  line-height: 1.85;
 }
 
 .detail-block ul {
@@ -881,7 +918,7 @@ button:active {
 }
 
 .detail-block li {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   line-height: 1.85;
 }
 
@@ -891,6 +928,55 @@ button:active {
 
 .detail-origin p {
   margin: 0 0 20px;
+  max-width: 64ch;
+}
+
+/* モーダル内アコーディオン */
+.detail-accordion {
+  border: 1px solid var(--border);
+  background-color: var(--surface-subtle);
+}
+
+.detail-accordion-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 13px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  user-select: none;
+  transition: background-color 0.18s ease;
+}
+
+.detail-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.detail-accordion-summary:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.detail-accordion-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.detail-accordion-meta {
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.detail-accordion[open] .detail-accordion-summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-accordion-body {
+  padding: 18px 16px;
+  background-color: var(--surface);
 }
 
 .detail-origin p:last-child {

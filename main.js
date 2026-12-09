@@ -110,6 +110,11 @@ if (lightbox) {
 }
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
+  const mobilePreviewModal = document.getElementById("mobile-preview-modal");
+  if (mobilePreviewModal && !mobilePreviewModal.hidden) {
+    closeMobilePreview();
+    return;
+  }
   if (lightbox && !lightbox.hidden) {
     closeLightbox();
     return;
@@ -577,31 +582,79 @@ function renderParagraphBlock(containerEl, wrapEl, content) {
 }
 
 /**
- * 詳細パネルの「見出し：本文」形式リストを描画する（課題・工夫点共通）
+ * 詳細パネルの「見出し：本文」または構造化アイテム形式リストを描画する（課題・工夫点共通）
  * @param {HTMLElement} listTargetEl
  * @param {HTMLElement} wrapEl
- * @param {string[] | undefined} rawItems
+ * @param {Array<string | { title: string, body?: string, rows?: Array<{ label: string, text: string }>, tags?: string[] }> | undefined} rawItems
  * @param {HTMLElement | null} [countEl]
  */
 function renderTitleBodyList(listTargetEl, wrapEl, rawItems, countEl) {
   listTargetEl.textContent = "";
   const items = Array.isArray(rawItems) ? rawItems.filter(Boolean) : [];
-  items.forEach((text) => {
+  items.forEach((entry) => {
     const li = document.createElement("li");
-    const sepIndex = text.indexOf("：");
-    if (sepIndex > 0 && sepIndex < text.length - 1) {
-      const titleEl = document.createElement("strong");
-      titleEl.className = "highlight-title";
-      titleEl.textContent = text.slice(0, sepIndex).trim();
 
-      const bodyEl = document.createElement("span");
-      bodyEl.className = "highlight-body";
-      bodyEl.textContent = text.slice(sepIndex + 1).trim();
+    if (typeof entry === "object" && entry !== null) {
+      if (entry.title) {
+        const titleEl = document.createElement("strong");
+        titleEl.className = "highlight-title";
+        titleEl.textContent = entry.title;
+        li.appendChild(titleEl);
+      }
 
-      li.append(titleEl, bodyEl);
-    } else {
-      li.textContent = text;
+      if (entry.body) {
+        const bodyEl = document.createElement("span");
+        bodyEl.className = "highlight-body";
+        bodyEl.textContent = entry.body;
+        li.appendChild(bodyEl);
+      }
+
+      if (Array.isArray(entry.rows) && entry.rows.length > 0) {
+        const dl = document.createElement("dl");
+        dl.className = "detail-kv-list";
+        entry.rows.forEach((row) => {
+          if (!row || !row.label || !row.text) return;
+          const rowWrap = document.createElement("div");
+          rowWrap.className = "detail-kv-row";
+          const dt = document.createElement("dt");
+          dt.textContent = row.label;
+          const dd = document.createElement("dd");
+          dd.textContent = row.text;
+          rowWrap.append(dt, dd);
+          dl.appendChild(rowWrap);
+        });
+        li.appendChild(dl);
+      }
+
+      if (Array.isArray(entry.tags) && entry.tags.length > 0) {
+        const tagWrap = document.createElement("div");
+        tagWrap.className = "detail-mini-tags";
+        entry.tags.forEach((tagText) => {
+          if (!tagText) return;
+          const tag = document.createElement("span");
+          tag.className = "detail-mini-tag";
+          tag.textContent = tagText;
+          tagWrap.appendChild(tag);
+        });
+        li.appendChild(tagWrap);
+      }
+    } else if (typeof entry === "string") {
+      const sepIndex = entry.indexOf("：");
+      if (sepIndex > 0 && sepIndex < entry.length - 1) {
+        const titleEl = document.createElement("strong");
+        titleEl.className = "highlight-title";
+        titleEl.textContent = entry.slice(0, sepIndex).trim();
+
+        const bodyEl = document.createElement("span");
+        bodyEl.className = "highlight-body";
+        bodyEl.textContent = entry.slice(sepIndex + 1).trim();
+
+        li.append(titleEl, bodyEl);
+      } else {
+        li.textContent = entry;
+      }
     }
+
     listTargetEl.appendChild(li);
   });
   wrapEl.hidden = items.length === 0;
@@ -965,13 +1018,74 @@ function initWorldStyle() {
 
   setWorldStyle(saved);
 
-  document.querySelectorAll(".style-btn").forEach((btn) => {
+  document.querySelectorAll(".style-btn[data-style-target]").forEach((btn) => {
     btn.addEventListener("click", () => {
       setWorldStyle(btn.dataset.styleTarget || "gbuffer");
     });
   });
 }
 
+/**
+ * スマホ表示デバッグプレビューを閉じる
+ */
+function closeMobilePreview() {
+  const modal = document.getElementById("mobile-preview-modal");
+  const frame = document.getElementById("mobile-preview-frame");
+  if (!modal) return;
+  modal.hidden = true;
+  document.body.style.overflow = "";
+  if (frame) frame.src = "about:blank";
+}
+
+/**
+ * スマホ表示デバッグプレビューを初期化する
+ */
+function initMobilePreview() {
+  const params = new URLSearchParams(window.location.search);
+  const btn = document.getElementById("mobile-preview-btn");
+  const modal = document.getElementById("mobile-preview-modal");
+  const frame = document.getElementById("mobile-preview-frame");
+  const closeBtnEl = document.getElementById("mobile-preview-close");
+  const sizeBtns = document.querySelectorAll(".preview-size-btn");
+
+  if (params.get("embedded") === "1") {
+    if (btn) btn.hidden = true;
+    return;
+  }
+
+  if (!btn || !modal || !frame) return;
+
+  const openPreview = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("debug");
+    url.searchParams.set("embedded", "1");
+    frame.src = url.toString();
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  };
+
+  btn.addEventListener("click", openPreview);
+  if (closeBtnEl) closeBtnEl.addEventListener("click", closeMobilePreview);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeMobilePreview();
+  });
+
+  sizeBtns.forEach((sizeBtn) => {
+    sizeBtn.addEventListener("click", () => {
+      const width = sizeBtn.dataset.previewWidth || "390";
+      frame.style.width = `${width}px`;
+      sizeBtns.forEach((b) => {
+        b.setAttribute("aria-pressed", String(b === sizeBtn));
+      });
+    });
+  });
+
+  if (params.get("debug") === "mobile") {
+    openPreview();
+  }
+}
+
 initWorldStyle();
+initMobilePreview();
 renderProfile();
 renderWorks();

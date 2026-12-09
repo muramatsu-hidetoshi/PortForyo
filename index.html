@@ -78,6 +78,7 @@
           <button type="button" class="style-btn" data-style-target="shader-graph" aria-pressed="false">Shader Graph</button>
           <button type="button" class="style-btn" data-style-target="action-frame" aria-pressed="false">Action Frame</button>
         </div>
+        <button type="button" id="mobile-preview-btn" class="debug-btn mobile-preview-btn" title="PC上でスマートフォン表示を確認">Mobile Preview</button>
       </div>
       <a href="#" class="footer-top">↑ Top</a>
     </footer>
@@ -136,6 +137,22 @@
       <button type="button" id="lightbox-close" class="lightbox-close" aria-label="拡大表示を閉じる">閉じる</button>
       <img id="lightbox-img" src="" alt="">
       <p id="lightbox-caption" class="lightbox-caption" hidden></p>
+    </div>
+  </div>
+
+  <div id="mobile-preview-modal" class="modal mobile-preview-modal" role="dialog" aria-modal="true" aria-labelledby="mobile-preview-title" hidden>
+    <div class="mobile-preview-shell">
+      <div class="mobile-preview-toolbar">
+        <span id="mobile-preview-title" class="mobile-preview-title">Mobile Preview (デバッグ用)</span>
+        <div class="mobile-preview-controls">
+          <button type="button" class="debug-btn preview-size-btn" data-preview-width="375" aria-pressed="false">375px</button>
+          <button type="button" class="debug-btn preview-size-btn" data-preview-width="390" aria-pressed="true">390px</button>
+          <button type="button" id="mobile-preview-close" class="btn-secondary" aria-label="プレビューを閉じる">✕</button>
+        </div>
+      </div>
+      <div class="mobile-preview-stage">
+        <iframe id="mobile-preview-frame" class="mobile-preview-frame" title="スマートフォン表示プレビュー" src="about:blank"></iframe>
+      </div>
     </div>
   </div>
 </body>

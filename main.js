@@ -478,6 +478,86 @@ function createClickableFigure(src, alt, caption, onError) {
 }
 
 /**
+ * Before / After 比較スライダー要素を生成する
+ * @param {WorkComparisonItem} comp
+ * @param {string} workTitle
+ * @param {() => void} [onError]
+ * @returns {HTMLElement}
+ */
+function createComparisonSlider(comp, workTitle, onError) {
+  const figure = document.createElement("figure");
+  figure.className = "compare-card";
+
+  const box = document.createElement("div");
+  box.className = "compare-box";
+  box.style.setProperty("--split", "50%");
+
+  const handleLoadError = () => {
+    figure.remove();
+    if (onError) onError();
+  };
+
+  const beforeImg = document.createElement("img");
+  beforeImg.src = comp.before.trim();
+  beforeImg.alt = comp.beforeLabel
+    ? `${workTitle} (${comp.beforeLabel})`
+    : `${workTitle} Before`;
+  beforeImg.className = "compare-img-before";
+  beforeImg.loading = "lazy";
+  beforeImg.addEventListener("error", handleLoadError);
+
+  const afterImg = document.createElement("img");
+  afterImg.src = comp.after.trim();
+  afterImg.alt = comp.afterLabel
+    ? `${workTitle} (${comp.afterLabel})`
+    : `${workTitle} After`;
+  afterImg.className = "compare-img-after";
+  afterImg.loading = "lazy";
+  afterImg.addEventListener("error", handleLoadError);
+
+  const leftLabel = document.createElement("span");
+  leftLabel.className = "compare-label compare-label-left";
+  leftLabel.textContent = comp.afterLabel || "After";
+
+  const rightLabel = document.createElement("span");
+  rightLabel.className = "compare-label compare-label-right";
+  rightLabel.textContent = comp.beforeLabel || "Before";
+
+  const divider = document.createElement("div");
+  divider.className = "compare-divider";
+  const handle = document.createElement("span");
+  handle.className = "compare-handle";
+  handle.textContent = "◀ ▶";
+  divider.appendChild(handle);
+
+  const range = document.createElement("input");
+  range.type = "range";
+  range.min = "0";
+  range.max = "100";
+  range.value = "50";
+  range.className = "compare-range";
+  range.setAttribute(
+    "aria-label",
+    comp.caption || `${workTitle} の比較スライダー`
+  );
+  range.addEventListener("input", () => {
+    box.style.setProperty("--split", `${range.value}%`);
+  });
+
+  box.append(beforeImg, afterImg, leftLabel, rightLabel, divider, range);
+  figure.appendChild(box);
+
+  if (comp.caption) {
+    const figcap = document.createElement("figcaption");
+    figcap.className = "gallery-caption";
+    figcap.textContent = comp.caption;
+    figure.appendChild(figcap);
+  }
+
+  return figure;
+}
+
+/**
  * 詳細パネルのメディア領域を描画する（未設定・読込失敗時は非表示）
  * @param {WorkItem} work
  */
@@ -533,6 +613,23 @@ function renderDetailMedia(work) {
       });
       detailMedia.appendChild(video);
     }
+  }
+
+  const comparisonItems = Array.isArray(media.comparisons)
+    ? media.comparisons.filter((c) => c && isSafeUrl(c.before) && isSafeUrl(c.after))
+    : [];
+
+  if (comparisonItems.length > 0) {
+    const compareList = document.createElement("div");
+    compareList.className = "compare-list";
+    comparisonItems.forEach((comp) => {
+      const fig = createComparisonSlider(comp, work.title || "制作実績", () => {
+        if (compareList.childElementCount === 0) compareList.remove();
+        hideIfEmpty();
+      });
+      compareList.appendChild(fig);
+    });
+    detailMedia.appendChild(compareList);
   }
 
   const galleryItems = Array.isArray(media.gallery)

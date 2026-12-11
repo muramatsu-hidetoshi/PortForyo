@@ -5,9 +5,17 @@
  * @property {string} src - ローカル画像パス（例: "assets/works/easly-engine/compare.png"）
  * @property {string} [caption] - 画像の説明文（例: "PBR vs 2.5D Toon 比較"）
  *
+ * @typedef {Object} WorkComparisonItem
+ * @property {string} before - 適用前（左側）の画像パス
+ * @property {string} after - 適用後（右側）の画像パス
+ * @property {string} [beforeLabel] - 左側のラベル（例: "Default"）
+ * @property {string} [afterLabel] - 右側のラベル（例: "Toon"）
+ * @property {string} [caption] - 比較画像の説明文
+ *
  * @typedef {Object} WorkMedia
  * @property {string} [thumbnail] - 一覧カード用サムネイル画像パス（例: "assets/works/easly-engine/thumb.png"）
  * @property {string} [video] - ローカル動画パス（.mp4 等）または YouTube URL
+ * @property {WorkComparisonItem[]} [comparisons] - Before/After スライダー比較画像
  * @property {WorkGalleryItem[]} [gallery] - 詳細パネル用の解説画像ギャラリー
  *
  * @typedef {Object} WorkLink
@@ -112,6 +120,15 @@ const WORKS = [
     media: {
       thumbnail: "assets/works/easly-engine/EaslyEngine.png",
       video: "assets/works/easly-engine/EaslyEngine紹介動画.mp4",
+      comparisons: [
+        {
+          before: "assets/works/easly-engine/worldstyle-default.jpg",
+          after: "assets/works/easly-engine/worldstyle-toon.jpg",
+          beforeLabel: "Default",
+          afterLabel: "Toon（ハードセル）",
+          caption: "WorldStyle による画風切り替え比較（左右にドラッグして比較できます）"
+        }
+      ],
       gallery: []
     },
     links: [

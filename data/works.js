@@ -147,6 +147,54 @@ const WORKS = [
             tags: ["ドッキング UI", "3D ギズモ", "JSON 保存", "HLSL / Lua / C# 再読込"]
           }
         ]
+      },
+      {
+        category: "GPGPU",
+        title: "GPU カリング",
+        summary: "空間ハッシュ・Prefix Sum・カリングまでを Compute Shader で完結させ、大量オブジェクトの更新負荷を削減しました。",
+        items: [
+          {
+            title: "GPU Boids & GPU Frustum Culling",
+            body: "空間ハッシュと GPU Prefix Sum による近傍探索、分離・整列・結合演算、視錐台カリングを Compute Shader で実装",
+            tags: ["BoidHashCS", "PrefixSumCS", "BoidCullCS", "GPUCulling", "ParticleCS"]
+          }
+        ]
+      },
+      {
+        category: "ノードツール",
+        title: "ShaderGraph / VFXGraph / VisualScript 自作",
+        summary: "アーティストやゲームロジック担当が視覚的に制作できる 3 種のノードベースツールをエンジン内に統合しました。",
+        items: [
+          {
+            title: "3種のノードグラフスタジオ",
+            body: "シェーダー生成・VFX設計・ゲームロジック構築をノードベースで編集可能に",
+            tags: ["ShaderGraphStudio", "VFXGraphStudio", "NodeGraphStudio", "Blackboard"]
+          }
+        ]
+      },
+      {
+        category: "手触り・同期",
+        title: "MeshShatter / BeatSync / GameTime 分離",
+        summary: "破壊演出・音楽同期・ポーズ/スロー中の UI 独立駆動など、アクションゲーム向けの表現基盤を備えています。",
+        items: [
+          {
+            title: "リアルタイム破砕・ビート同期・時間分離",
+            body: "破片飛散の物理表現、FMOD 連携ビート判定、UnscaledDelta による UI/Tween の独立駆動を実装",
+            tags: ["MeshShatter", "BeatSyncManager", "FMOD", "Tween", "Jolt Physics"]
+          }
+        ]
+      },
+      {
+        category: "品質・診断",
+        title: "GoogleTest 単体テスト / PolishAdvisor",
+        summary: "コア機能の自動テストと、シーン設定の改善点を提示する診断機能により安定性と表現品質を高めています。",
+        items: [
+          {
+            title: "EngineTests とシーン品質診断",
+            body: "ビート同期やジュース挙動の単体テスト整備と、描画・音響設定の自動アドバイス機能を実装",
+            tags: ["GoogleTest", "PolishAdvisor", "Undo / Redo"]
+          }
+        ]
       }
     ],
     challenges: [

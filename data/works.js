@@ -32,6 +32,7 @@
  * @typedef {Object} WorkItem
  * @property {string} id - 一意識別子
  * @property {string} title - 作品タイトル
+ * @property {string} [genre] - ジャンル（例: "自作ゲームエンジン"）
  * @property {string} summary - 一覧カード用の短い概要（1〜2文）
  * @property {string[]} tech - 使用技術一覧
  * @property {string} period - 制作期間
@@ -52,9 +53,10 @@ const WORKS = [
   {
     id: "easly-engine",
     title: "EaslyEngine (イージリーエンジン)",
-    summary: "C++17 と DirectX 11 でゼロから自作した 3D ゲームエンジン。空間ごとの画風切り替えや、振動・ヒットストップなどの「手触り演出」を手軽に組み込めます。",
+    genre: "自作ゲームエンジン",
+    summary: "空間ごとの画風切り替えに加え、振動・ヒットストップなどの手触りや視覚効果、タイムライン演出を手軽に組み込めるゲームエンジンです。",
     tech: ["C++17", "DirectX 11", "HLSL", "Compute Shader", "C# (.NET hostfxr)", "Lua / sol2", "Dear ImGui", "FMOD", "Assimp"],
-    period: "2026.06 - 現在（約6ヶ月）",
+    period: "2026.06 - 現在",
     teamSize: "個人制作",
     // frameTime: {
     //   before: "16.7 ms",
@@ -63,7 +65,7 @@ const WORKS = [
     // },
     role: "エンジン設計・レンダリング・GPGPU・視覚演出・スクリプト基盤・エディタUI 全般",
     origin: "ImGui でのツール制作をきっかけに自作エンジン開発を始めました。\n\nただ、周囲の同級生もゲームエンジンやエディタ機能を作っていたため、「他のエンジンとどう差別化するか」という核を模索していました。\n\nそんな中、TGS で多くの作品に触れて「世界観の統一」と「操作に対する心地よい手触り」が完成度に不可欠だと気づき、初心者でもその両方を手軽に作れる仕組み（WorldStyle・Juice）を核として組み込むことにしました。",
-    commitment: "空間単位で画風を統一できる「WorldStyle」と、視覚効果・振動・ヒットストップをコード 1 行で呼べる「Juice システム」を実装しています。\n\nさらに表現の幅を広げるため、マテリアル単位でライティングを切り替えられる描画パイプラインへと発展させています。",
+    commitment: "既製アセットを複数組み合わせると、どうしてもモデルの質感がバラバラになって「作った感」が抜けないのが嫌でした。そこで、アセット側をいちいち作り直さなくても、空間側の設定（WorldStyle）だけで全体のトーンを強制的に揃えられるようにこだわりました。\n\nまた、ヒットストップや画面シェイクなどの演出も「プランナーから追加してほしいという要望はあるが、毎回組むのは少し面倒」と感じることが多いため、ゲームロジックを書く側が迷わず 1 行で呼び出せる手軽さ（Juice）を優先しています。\n\nそのうえで「世界全体は統一しつつも、主役キャラだけはアニメ調で目立たせたい」「金属パーツだけメタリック感を出したい」と思い、オブジェクト単位でライティングモデルを切り替えられる仕組みも組み込みました。",
     techAreas: [
       {
         category: "描画",
@@ -270,7 +272,8 @@ const WORKS = [
   {
     id: "lighting-simulation",
     title: "LightingSimulation (DirectX 11)",
-    summary: "リアルな質感表現（PBR）とアニメ調の陰影表現（2.5D セルルック）をリアルタイムに組み合わせ・比較検証できるライティング実験ツールです。",
+    genre: "シミュレーション",
+    summary: "リアルタイムで複数のライトを組み合わせて検証できるライティング実験ツールです。",
     tech: [
       "C++20",
       "DirectX 11",
@@ -296,7 +299,7 @@ const WORKS = [
       "Assimp",
       "JSON (nlohmann)"
     ],
-    period: "約3か月",
+    period: "2026.08 - 現在",
     teamSize: "個人制作",
     // frameTime: {
     //   after: "7.21 ms",
@@ -530,7 +533,8 @@ const WORKS = [
   {
     id: "kodou-no-yaiba",
     title: "鼓動の刃",
-    summary: "2025年の Siv3D ゲームジャムにて、4名チームで制作した作品です。Player の実装、当たり判定システム、エフェクトを担当しました。",
+    genre: "アクションゲーム",
+    summary: "「シン」がテーマのゲームジャムでチーム制作した、心音がコアのアクションゲームです。",
     tech: ["C++", "Siv3D"],
     period: "2025年（2週間）",
     teamSize: "チーム制作（4名）",

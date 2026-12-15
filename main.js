@@ -401,15 +401,10 @@ function renderWorks() {
     title.className = "work-title";
     title.textContent = work.title || "無題の作品";
 
-    const metaParts = [work.period, work.teamSize].filter(Boolean);
-    const metaText = metaParts.join(" | ");
-
     const frameTimeEl = createFrameTimeLine(work.frameTime);
 
     const summary = createTextParagraph(work.summary || "");
     summary.className = "work-summary";
-
-    const techBadges = createTechBadges(work.tech, 3);
 
     const actions = document.createElement("div");
     actions.className = "work-card-actions";
@@ -431,14 +426,8 @@ function renderWorks() {
     }
 
     cardBody.appendChild(title);
-    if (metaText) {
-      const metaP = createTextParagraph(metaText);
-      metaP.className = "work-meta-line";
-      cardBody.appendChild(metaP);
-    }
     if (frameTimeEl) cardBody.appendChild(frameTimeEl);
     cardBody.appendChild(summary);
-    if (techBadges) cardBody.appendChild(techBadges);
     cardBody.appendChild(actions);
 
     item.append(thumb, cardBody);
@@ -915,6 +904,9 @@ function showDetail(work) {
   detailTitle.textContent = work.title || "無題の作品";
 
   detailMeta.textContent = "";
+  if (work.genre) {
+    detailMeta.appendChild(createTextParagraph(`ジャンル: ${work.genre}`));
+  }
   const periodAndTeam = [work.period, work.teamSize].filter(Boolean).join(" | ");
   if (periodAndTeam) {
     detailMeta.appendChild(createTextParagraph(`制作期間・体制: ${periodAndTeam}`));

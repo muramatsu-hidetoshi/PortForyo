@@ -502,11 +502,18 @@ button:active {
   color: var(--accent);
 }
 
+.work-meta-list {
+  margin: 0 0 10px;
+  display: grid;
+  gap: 3px;
+}
+
 .work-meta-line {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 0.82rem;
   font-family: var(--font-mono);
   color: var(--text-muted);
+  line-height: 1.45;
 }
 
 .work-frame-time {

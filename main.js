@@ -22,6 +22,8 @@ const detailOrigin = document.getElementById("detail-origin");
 const detailCommitmentWrap = document.getElementById("detail-commitment-wrap");
 const detailCommitment = document.getElementById("detail-commitment");
 const detailMedia = document.getElementById("detail-media");
+const detailTechAreasWrap = document.getElementById("detail-tech-areas-wrap");
+const detailTechAreas = document.getElementById("detail-tech-areas");
 const detailChallengesWrap = document.getElementById("detail-challenges-wrap");
 const detailChallenges = document.getElementById("detail-challenges");
 const detailChallengesCount = document.getElementById("detail-challenges-count");
@@ -558,12 +560,57 @@ function createComparisonSlider(comp, workTitle, onError) {
 }
 
 /**
+ * 比較スライダー群とギャラリー画像群を指定コンテナへ描画する
+ * @param {HTMLElement} containerEl
+ * @param {{ comparisons?: Array<any>, gallery?: Array<any> }} media
+ * @param {string} title
+ * @param {() => void} [onEmpty]
+ */
+function appendComparisonsAndGallery(containerEl, media, title, onEmpty) {
+  const comparisonItems = Array.isArray(media.comparisons)
+    ? media.comparisons.filter((c) => c && isSafeUrl(c.before) && isSafeUrl(c.after))
+    : [];
+
+  if (comparisonItems.length > 0) {
+    const compareList = document.createElement("div");
+    compareList.className = "compare-list";
+    comparisonItems.forEach((comp) => {
+      const fig = createComparisonSlider(comp, title, () => {
+        if (compareList.childElementCount === 0) compareList.remove();
+        if (onEmpty) onEmpty();
+      });
+      compareList.appendChild(fig);
+    });
+    containerEl.appendChild(compareList);
+  }
+
+  const galleryItems = Array.isArray(media.gallery)
+    ? media.gallery.filter((g) => g && isSafeUrl(g.src))
+    : [];
+
+  if (galleryItems.length > 0) {
+    const grid = document.createElement("div");
+    grid.className = "detail-gallery";
+    galleryItems.forEach((g, idx) => {
+      const alt = g.caption || `${title} スクリーンショット ${idx + 1}`;
+      const fig = createClickableFigure(g.src.trim(), alt, g.caption, () => {
+        if (grid.childElementCount === 0) grid.remove();
+        if (onEmpty) onEmpty();
+      });
+      grid.appendChild(fig);
+    });
+    containerEl.appendChild(grid);
+  }
+}
+
+/**
  * 詳細パネルのメディア領域を描画する（未設定・読込失敗時は非表示）
  * @param {WorkItem} work
  */
 function renderDetailMedia(work) {
   detailMedia.textContent = "";
   const media = work.media || {};
+  const title = work.title || "制作実績";
 
   const hideIfEmpty = () => {
     if (detailMedia.childElementCount === 0) {
@@ -615,40 +662,11 @@ function renderDetailMedia(work) {
     }
   }
 
-  const comparisonItems = Array.isArray(media.comparisons)
-    ? media.comparisons.filter((c) => c && isSafeUrl(c.before) && isSafeUrl(c.after))
-    : [];
+  appendComparisonsAndGallery(detailMedia, media, title, hideIfEmpty);
 
-  if (comparisonItems.length > 0) {
-    const compareList = document.createElement("div");
-    compareList.className = "compare-list";
-    comparisonItems.forEach((comp) => {
-      const fig = createComparisonSlider(comp, work.title || "制作実績", () => {
-        if (compareList.childElementCount === 0) compareList.remove();
-        hideIfEmpty();
-      });
-      compareList.appendChild(fig);
-    });
-    detailMedia.appendChild(compareList);
-  }
-
-  const galleryItems = Array.isArray(media.gallery)
-    ? media.gallery.filter((g) => g && isSafeUrl(g.src))
-    : [];
-
-  if (galleryItems.length > 0) {
-    const grid = document.createElement("div");
-    grid.className = "detail-gallery";
-    galleryItems.forEach((g, idx) => {
-      const alt = g.caption || `${work.title || "制作実績"} スクリーンショット ${idx + 1}`;
-      const fig = createClickableFigure(g.src.trim(), alt, g.caption, () => {
-        if (grid.childElementCount === 0) grid.remove();
-        hideIfEmpty();
-      });
-      grid.appendChild(fig);
-    });
-    detailMedia.appendChild(grid);
-  } else if (isSafeUrl(media.thumbnail)) {
+  const hasGallery = Array.isArray(media.gallery) && media.gallery.some((g) => g && isSafeUrl(g.src));
+  const hasComparisons = Array.isArray(media.comparisons) && media.comparisons.some((c) => c && isSafeUrl(c.before) && isSafeUrl(c.after));
+  if (!hasGallery && !hasComparisons && isSafeUrl(media.thumbnail)) {
     const alt = work.title ? `${work.title} のスクリーンショット` : "制作実績画像";
     const fig = createClickableFigure(media.thumbnail.trim(), alt, "", hideIfEmpty);
     detailMedia.appendChild(fig);
@@ -679,6 +697,78 @@ function renderParagraphBlock(containerEl, wrapEl, content) {
 }
 
 /**
+ * 構造化アイテムまたは「見出し：本文」文字列から <li> 要素を生成する
+ * @param {string | { title?: string, body?: string, rows?: Array<{ label: string, text: string }>, tags?: string[] }} entry
+ * @returns {HTMLLIElement}
+ */
+function createStructuredListItem(entry) {
+  const li = document.createElement("li");
+
+  if (typeof entry === "object" && entry !== null) {
+    if (entry.title) {
+      const titleEl = document.createElement("strong");
+      titleEl.className = "highlight-title";
+      titleEl.textContent = entry.title;
+      li.appendChild(titleEl);
+    }
+
+    if (entry.body) {
+      const bodyEl = document.createElement("span");
+      bodyEl.className = "highlight-body";
+      bodyEl.textContent = entry.body;
+      li.appendChild(bodyEl);
+    }
+
+    if (Array.isArray(entry.rows) && entry.rows.length > 0) {
+      const dl = document.createElement("dl");
+      dl.className = "detail-kv-list";
+      entry.rows.forEach((row) => {
+        if (!row || !row.label || !row.text) return;
+        const rowWrap = document.createElement("div");
+        rowWrap.className = "detail-kv-row";
+        const dt = document.createElement("dt");
+        dt.textContent = row.label;
+        const dd = document.createElement("dd");
+        dd.textContent = row.text;
+        rowWrap.append(dt, dd);
+        dl.appendChild(rowWrap);
+      });
+      li.appendChild(dl);
+    }
+
+    if (Array.isArray(entry.tags) && entry.tags.length > 0) {
+      const tagWrap = document.createElement("div");
+      tagWrap.className = "detail-mini-tags";
+      entry.tags.forEach((tagText) => {
+        if (!tagText) return;
+        const tag = document.createElement("span");
+        tag.className = "detail-mini-tag";
+        tag.textContent = tagText;
+        tagWrap.appendChild(tag);
+      });
+      li.appendChild(tagWrap);
+    }
+  } else if (typeof entry === "string") {
+    const sepIndex = entry.indexOf("：");
+    if (sepIndex > 0 && sepIndex < entry.length - 1) {
+      const titleEl = document.createElement("strong");
+      titleEl.className = "highlight-title";
+      titleEl.textContent = entry.slice(0, sepIndex).trim();
+
+      const bodyEl = document.createElement("span");
+      bodyEl.className = "highlight-body";
+      bodyEl.textContent = entry.slice(sepIndex + 1).trim();
+
+      li.append(titleEl, bodyEl);
+    } else {
+      li.textContent = entry;
+    }
+  }
+
+  return li;
+}
+
+/**
  * 詳細パネルの「見出し：本文」または構造化アイテム形式リストを描画する（課題・工夫点共通）
  * @param {HTMLElement} listTargetEl
  * @param {HTMLElement} wrapEl
@@ -689,70 +779,7 @@ function renderTitleBodyList(listTargetEl, wrapEl, rawItems, countEl) {
   listTargetEl.textContent = "";
   const items = Array.isArray(rawItems) ? rawItems.filter(Boolean) : [];
   items.forEach((entry) => {
-    const li = document.createElement("li");
-
-    if (typeof entry === "object" && entry !== null) {
-      if (entry.title) {
-        const titleEl = document.createElement("strong");
-        titleEl.className = "highlight-title";
-        titleEl.textContent = entry.title;
-        li.appendChild(titleEl);
-      }
-
-      if (entry.body) {
-        const bodyEl = document.createElement("span");
-        bodyEl.className = "highlight-body";
-        bodyEl.textContent = entry.body;
-        li.appendChild(bodyEl);
-      }
-
-      if (Array.isArray(entry.rows) && entry.rows.length > 0) {
-        const dl = document.createElement("dl");
-        dl.className = "detail-kv-list";
-        entry.rows.forEach((row) => {
-          if (!row || !row.label || !row.text) return;
-          const rowWrap = document.createElement("div");
-          rowWrap.className = "detail-kv-row";
-          const dt = document.createElement("dt");
-          dt.textContent = row.label;
-          const dd = document.createElement("dd");
-          dd.textContent = row.text;
-          rowWrap.append(dt, dd);
-          dl.appendChild(rowWrap);
-        });
-        li.appendChild(dl);
-      }
-
-      if (Array.isArray(entry.tags) && entry.tags.length > 0) {
-        const tagWrap = document.createElement("div");
-        tagWrap.className = "detail-mini-tags";
-        entry.tags.forEach((tagText) => {
-          if (!tagText) return;
-          const tag = document.createElement("span");
-          tag.className = "detail-mini-tag";
-          tag.textContent = tagText;
-          tagWrap.appendChild(tag);
-        });
-        li.appendChild(tagWrap);
-      }
-    } else if (typeof entry === "string") {
-      const sepIndex = entry.indexOf("：");
-      if (sepIndex > 0 && sepIndex < entry.length - 1) {
-        const titleEl = document.createElement("strong");
-        titleEl.className = "highlight-title";
-        titleEl.textContent = entry.slice(0, sepIndex).trim();
-
-        const bodyEl = document.createElement("span");
-        bodyEl.className = "highlight-body";
-        bodyEl.textContent = entry.slice(sepIndex + 1).trim();
-
-        li.append(titleEl, bodyEl);
-      } else {
-        li.textContent = entry;
-      }
-    }
-
-    listTargetEl.appendChild(li);
+    listTargetEl.appendChild(createStructuredListItem(entry));
   });
   wrapEl.hidden = items.length === 0;
   if ("open" in wrapEl) {
@@ -761,6 +788,101 @@ function renderTitleBodyList(listTargetEl, wrapEl, rawItems, countEl) {
   if (countEl) {
     countEl.textContent = items.length > 0 ? `${items.length}件 — クリックで詳細を見る` : "";
   }
+}
+
+/**
+ * 第2層・第3層：カテゴリ別の使用技術索引（排他インライン展開）を描画する
+ * @param {WorkTechArea[] | undefined} techAreas
+ */
+function renderTechAreas(techAreas) {
+  if (!detailTechAreas || !detailTechAreasWrap) return;
+  detailTechAreas.textContent = "";
+
+  const areas = Array.isArray(techAreas) ? techAreas.filter((a) => a && a.title) : [];
+  if (areas.length === 0) {
+    detailTechAreasWrap.hidden = true;
+    return;
+  }
+
+  areas.forEach((area) => {
+    const details = document.createElement("details");
+    details.className = "tech-area-item";
+
+    details.addEventListener("toggle", () => {
+      if (!details.open) return;
+      detailTechAreas.querySelectorAll(".tech-area-item[open]").forEach((other) => {
+        if (other !== details) other.open = false;
+      });
+    });
+
+    const summary = document.createElement("summary");
+    summary.className = "tech-area-summary";
+
+    if (area.category) {
+      const cat = document.createElement("span");
+      cat.className = "tech-area-cat";
+      cat.textContent = area.category;
+      summary.appendChild(cat);
+    }
+
+    const title = document.createElement("span");
+    title.className = "tech-area-title";
+    title.textContent = area.title;
+    summary.appendChild(title);
+
+    const chevron = document.createElement("span");
+    chevron.className = "tech-area-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    chevron.textContent = "›";
+    summary.appendChild(chevron);
+
+    const body = document.createElement("div");
+    body.className = "tech-area-body";
+
+    if (area.summary) {
+      const p = createTextParagraph(area.summary);
+      p.className = "tech-area-summary-text";
+      body.appendChild(p);
+    }
+
+    if (Array.isArray(area.tags) && area.tags.length > 0) {
+      const tagWrap = document.createElement("div");
+      tagWrap.className = "detail-mini-tags";
+      area.tags.forEach((t) => {
+        if (!t) return;
+        const tag = document.createElement("span");
+        tag.className = "detail-mini-tag";
+        tag.textContent = t;
+        tagWrap.appendChild(tag);
+      });
+      body.appendChild(tagWrap);
+    }
+
+    if (Array.isArray(area.items) && area.items.length > 0) {
+      const ul = document.createElement("ul");
+      ul.className = "tech-area-sublist";
+      area.items.forEach((item) => {
+        if (item) ul.appendChild(createStructuredListItem(item));
+      });
+      body.appendChild(ul);
+    }
+
+    if (Array.isArray(area.comparisons) || Array.isArray(area.gallery)) {
+      const areaMedia = document.createElement("div");
+      areaMedia.className = "tech-area-media";
+      appendComparisonsAndGallery(areaMedia, area, area.title, () => {
+        if (areaMedia.childElementCount === 0) areaMedia.remove();
+      });
+      if (areaMedia.childElementCount > 0) {
+        body.appendChild(areaMedia);
+      }
+    }
+
+    details.append(summary, body);
+    detailTechAreas.appendChild(details);
+  });
+
+  detailTechAreasWrap.hidden = false;
 }
 
 /**
@@ -809,8 +931,16 @@ function showDetail(work) {
   renderParagraphBlock(detailOrigin, detailOriginWrap, work.origin);
   renderParagraphBlock(detailCommitment, detailCommitmentWrap, work.commitment);
   renderDetailMedia(work);
-  renderTitleBodyList(detailChallenges, detailChallengesWrap, work.challenges, detailChallengesCount);
-  renderTitleBodyList(detailHighlights, detailHighlightsWrap, work.highlights, detailHighlightsCount);
+  const hasTechAreas = Array.isArray(work.techAreas) && work.techAreas.length > 0;
+  if (hasTechAreas) {
+    renderTechAreas(work.techAreas);
+    detailChallengesWrap.hidden = true;
+    detailHighlightsWrap.hidden = true;
+  } else {
+    if (detailTechAreasWrap) detailTechAreasWrap.hidden = true;
+    renderTitleBodyList(detailChallenges, detailChallengesWrap, work.challenges, detailChallengesCount);
+    renderTitleBodyList(detailHighlights, detailHighlightsWrap, work.highlights, detailHighlightsCount);
+  }
   renderDetailLinks(work.links);
 
   detailSection.hidden = false;
@@ -850,13 +980,33 @@ const SKILL_ICON_MAP = {
 };
 
 /**
+ * "YYYY-MM" から現在までの経過期間を「X年Yか月」形式で返す（月が変わると自動更新）
+ * @param {string} since
+ * @returns {string}
+ */
+function formatElapsedSince(since) {
+  const m = /^(\d{4})-(\d{1,2})$/.exec(since);
+  if (!m) return "";
+  const now = new Date();
+  const total = (now.getFullYear() - Number(m[1])) * 12 + (now.getMonth() + 1 - Number(m[2]));
+  if (total < 0) return "";
+  const years = Math.floor(total / 12);
+  const months = total % 12;
+  if (years === 0) return `${months}か月`;
+  return months === 0 ? `${years}年` : `${years}年${months}か月`;
+}
+
+/**
  * アイコン・経験年数付きのスキルバッジ要素を生成する
  * @param {SkillEntry} entry
  * @returns {HTMLSpanElement | null}
  */
 function createSkillBadge(entry) {
   const name = typeof entry === "string" ? entry : (entry && entry.name ? entry.name : "");
-  const period = typeof entry === "object" && entry && entry.period ? entry.period : "";
+  let period = typeof entry === "object" && entry && entry.period ? entry.period : "";
+  if (typeof entry === "object" && entry && entry.since) {
+    period = formatElapsedSince(entry.since) || period;
+  }
   if (!name) return null;
 
   const linkable = hasMatchingWorks(name);

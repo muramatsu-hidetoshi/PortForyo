@@ -1,7 +1,8 @@
 /**
  * プロフィール・スキル・経歴データ定義（file:// 直開き対応のため JS オブジェクトとして管理）
  *
- * @typedef {string | { name: string, period?: string }} SkillEntry
+ * @typedef {string | { name: string, period?: string, since?: string }} SkillEntry
+ *   since: "YYYY-MM" 形式の開始年月。指定すると経験年数を現在日付から自動計算する
  *
  * @typedef {Object} SkillGroup
  * @property {string} category - スキルカテゴリ名（例: "言語", "グラフィックス API"）
@@ -88,7 +89,7 @@ const PROFILE = {
       items: [
         {
           label: "趣味・パーソナル",
-          value: "ゲーム、ランチ巡り、ドラマ・映画鑑賞 / 好きな惣菜：塩からあげ / 飲み物：ソルティライチ / ラーメン：らーめんはな火屋のちゃーしゅーめん（醤油） / 飲食店：金太郎 / 季節：春（暑くもなく寒くもない気温） / 身長：170cm"
+          value: "ゲーム、ランチ巡り、ドラマ・映画鑑賞 / 好きな食べ物：塩からあげ、ラーメン / 好きな季節：春"
         },
         {
           label: "私に合わなかったもの",
@@ -101,7 +102,7 @@ const PROFILE = {
     {
       category: "言語",
       items: [
-        { name: "C++", period: "3年" },
+        { name: "C++", since: "2024-03" },
         { name: "C#", period: "3年" },
         { name: "HLSL", period: "2年" },
         { name: "Lua", period: "半年未満" },

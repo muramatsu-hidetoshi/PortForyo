@@ -207,35 +207,55 @@ const WORKS = [
     commitment: "一番こだわったのはリアル調とアニメ調（2.5D セルルック）を別々の仕組みにせず、1本の流れの中で混ぜられるようにした点です。ただ、この仕組みだけでは半透明のガラスなどがうまく描けないため半透明だけ別の描き方を組み合わせる形にしました。また検証ツールとして使いやすくするため、処理ごとの重さや途中の画像もその場で確認できるようにしています。",
     techAreas: [
       {
-        category: "描画",
-        title: "11パス Deferred + Forward ハイブリッド / PBR ⇔ 2.5D セルルック融合",
-        summary: "Shadow から G-Buffer、Forward 半透明、各種ポスト処理まで11パスで構築し、PBR と 2.5D セルルックの連続ブレンドを実現しました。",
+        category: "表現融合",
+        title: "リアル調（PBR）とアニメ調（2.5D セルルック）の融合",
+        summary: "動的カーブテクスチャを使ってリアルな質感とアニメ調の陰影を 1 本のパイプラインの中でなめらかに混ぜられる仕組みです。",
         items: [
           {
-            title: "11パス構成の Deferred + Forward ハイブリッドパイプライン",
-            body: "Shadow から G-Buffer、ライティング、Forward 半透明、各種ポスト処理まで一貫構築",
-            tags: ["MRT 4枚", "Forward半透明", "SSAO", "SSR", "VolumetricFog", "EdgeRim", "Bloom", "ToneMap", "SMAA"]
+            title: "なぜ作ったか",
+            body: "CEDEC 2024 の講演資料をきっかけに「リアルな質感なのにアニメ調にも見える」という表現を自分の手で試してみたかったためです。"
           },
           {
-            title: "PBR ⇔ 2.5D セルルック融合",
-            body: "動的カーブテクスチャにより、リアルな質感とアニメ調陰影を連続的にブレンド",
-            tags: ["256×1 動的カーブ", "9種シェーディングモデル"]
+            title: "仕組み（カーブテクスチャと色空間の統一）",
+            body: "256×1 の動的カーブテクスチャを使い、光の当たり方の段階をリアル調からアニメ調まで連続で切り替えられるようにしています。また途中で色が狂わないよう、入力時にリニア空間へ揃えて中間は R16G16B16A16_FLOAT（HDR）で計算し、最後のトーンマップで 1 回だけ sRGB に戻す流れにしています。"
           },
           {
-            title: "リニア HDR 空間と sRGB 色空間の整合管理",
-            body: "入力でリニア化し、中間は R16G16B16A16_FLOAT で統一、最終 ToneMap で 1 回だけ sRGB 変換して二重ガンマ補正を防止",
-            tags: ["sRGB → Linear", "R16G16B16A16_FLOAT", "ACES ToneMap"]
+            title: "つまずいたところ①：二重ガンマ補正で色がおかしくなる",
+            body: "色の変換が途中と最後で二重にかかると意図した明るさや色味にならなくなるため、入力でリニア化・出力で 1 回だけ sRGB 変換するルールを徹底して防ぎました。"
           },
           {
-            title: "課題：二重フラグ管理による状態不整合の修正",
-            rows: [
-              { label: "原因", text: "パス全体と機能単位のフラグ不整合により UI から有効化不可" },
-              { label: "対策", text: "原因を切り分け、UI 操作時に両フラグを自動同期するよう修正" }
-            ],
-            tags: ["EdgeRimPass", "シーン JSON 連携"]
+            title: "つまずいたところ②：UI から機能をオンにできない",
+            body: "パス全体のフラグと機能単位のフラグを別々に管理していたせいで、UI からオンにしても反映されない不具合が起きました。原因を切り分け、UI を操作したときに両方のフラグが自動で同期するように直しています。"
+          }
+        ]
+      },
+      {
+        category: "ハイブリッド描画",
+        title: "Deferred と Forward のハイブリッド描画（半透明の両立）",
+        summary: "不透明の物体は Deferred、ガラスなどの半透明は Forward で描くハイブリッド構成にして両方の良さを両立しました。",
+        items: [
+          {
+            title: "なぜ作ったか",
+            body: "Deferred レンダリングはたくさんのライトを扱いやすい反面、半透明のガラスなどがうまく描けません。かといって全部 Forward に戻すとライティング検証が重くなるため、半透明だけ別の描き方を組み合わせることにしました。"
+          },
+          {
+            title: "仕組み（G-Buffer からの除外とサブメッシュ単位の振り分け）",
+            body: "半透明が G-Buffer に混ざると後ろにある不透明物の法線や色・奥行きが上書きされてしまうため、不透明パスではスキップします。1 つのモデル内に「不透明パーツ」と「ガラスなどの半透明パーツ」が混ざっても動くよう、オブジェクト全体ではなくサブメッシュ（パーツ）単位で振り分けています。"
+          },
+          {
+            title: "仕組み（奥行きテスト・遠い順ソート・HDR 直接合成）",
+            body: "Forward パスでは奥行きテストだけ有効にしつつ深度書き込み（Depth Write）をオフにして、手前の壁には隠れつつ半透明同士が重なっても奥が消えないようにしています。さらにカメラから遠い順（Back-to-Front）に並べて描き、ライティング直後・ポスト処理の前に HDR バッファへ直接合成することで、半透明にもブルームやトーンマップ・SMAA が自然にかかるようにしました。"
+          },
+          {
+            title: "つまずいたところ・割り切り",
+            body: "パス終了時にブレンド状態やテクスチャの接続を外し忘れると後続のポスト処理に影響が出るため、必ず後片付けを挟んでいます。また遠い順のソートはオブジェクトの中心位置ベースのため巨大な半透明同士が交差すると前後が逆転することがある点や、Forward 側はライト上限 64 灯になる点は簡易構成としての割り切りです。"
           }
         ],
         gallery: [
+          {
+            src: "assets/works/lighting-simulation/Grass3.png",
+            caption: "Deferred（不透明）＋ Forward（半透明ガラス等）のハイブリッド描画"
+          },
           {
             src: "assets/works/lighting-simulation/Grass.png",
             caption: "新規ライト 5 種 ＋ Forward 半透明（ハイブリッド描画 1）"
@@ -247,100 +267,21 @@ const WORKS = [
         ]
       },
       {
-        category: "ライティング",
-        title: "統一 LightData（全11種） / Split-Sum IBL / Clustered Shading",
-        summary: "11種のライトを単一バッファで統一管理し、IBL と Clustered Shading による多灯ライティングに対応しています。",
+        category: "実験エディタ",
+        title: "検証しやすい実験エディタ（GPU計測・途中画像・Undo/Redo）",
+        summary: "処理ごとの重さや途中の画像をその場で確認でき、ホットリロードや Undo/Redo も備えた実験用 UI です。",
         items: [
           {
-            title: "統一 LightData（全11種）と Split-Sum IBL",
-            body: "11種のライトを単一バッファで管理し、HDR 環境マップから IBL 用テクスチャを生成",
-            tags: ["StructuredBuffer (112B)", "Area / IES", "512×512 Cubemap", "Irradiance / Prefilter / BRDF LUT", "影付き Volumetric Fog"]
+            title: "なぜ作ったか",
+            body: "ライティングやシェーダーの実験をするたびに毎回ビルドし直したり、どの処理が重いのか分からなかったりすると検証が進まないため、その場ですぐ試して原因を見られる環境を作りました。"
           },
           {
-            title: "課題：Compute Shader のリソースハザードと原子性担保",
-            rows: [
-              { label: "原因", text: "3,456スレッドの同時書き込み競合と、後続パスでの読み書き衝突" },
-              { label: "対策", text: "アトミック加算で競合を解消し、CS 実行直後に UAV / SRV を必ず解除" }
-            ],
-            tags: ["Clustered Shading", "Frustum Culling", "最大256灯", "InterlockedAdd"]
-          }
-        ],
-        comparisons: [
-          {
-            before: "assets/works/lighting-simulation/EnableShadowOff.png",
-            after: "assets/works/lighting-simulation/EnableShadowON.png",
-            beforeLabel: "Shadow OFF",
-            afterLabel: "Shadow ON",
-            caption: "影付き Volumetric Spot（Shadow ON で柱の隙間から光条と影が抜ける状態）"
+            title: "仕組み（GPU 計測・Buffer Preview・ホットリロード）",
+            body: "Timestamp Query で描画パスごとの処理時間を GPU 側で計測して表示し、Buffer Preview で色・法線・奥行き・影・ブルームなど途中の画像を一覧で確認できるようにしました。シェーダー（VS/PS/CS）の即時再読み込みや画面上のクリック選択（GPU ピッキング）にも対応しています。"
           },
           {
-            before: "assets/works/lighting-simulation/Defo.png",
-            after: "assets/works/lighting-simulation/ClusterHeatmapON.png",
-            beforeLabel: "通常描画",
-            afterLabel: "Heatmap ON",
-            caption: "Clustered Shading ヒートマップ & GPU プロファイラ"
-          }
-        ],
-        gallery: [
-          {
-            src: "assets/works/lighting-simulation/スクリーンショット 2026-12-05 163714.png",
-            caption: "エリアライト（テクスチャ投影 / Disk / Sphere / Ring / IES）と PBR 反射・SSR"
-          },
-          {
-            src: "assets/works/lighting-simulation/スクリーンショット 2026-12-05 163730.png",
-            caption: "シャドウ連動 Volumetric Fog（障害物で遮られるスポットライト光条・ゴッドレイ）"
-          }
-        ]
-      },
-      {
-        category: "シャドウ",
-        title: "配列シャドウマップ / CSM 安定化・プレビュー分離",
-        summary: "複数ライトのシャドウ管理と、カメラ移動時でも影が震えない安定化処理を実装しました。",
-        items: [
-          {
-            title: "課題：配列シャドウマップと ImGui プレビューの次元不一致解消",
-            rows: [
-              { label: "原因", text: "複数ライト用の配列テクスチャと 2D 前提の UI プレビューの次元不一致" },
-              { label: "対策", text: "先頭スライスのみをコピーする 2D プレビュー用テクスチャを分離" }
-            ],
-            tags: ["Texture2DArray", "2D SRV", "CopySubresourceRegion"]
-          },
-          {
-            title: "課題：透視投影シャドウの背後投影と CSM チラつき防止",
-            rows: [
-              { label: "原因", text: "w 除算符号反転による偽影と、カメラ移動時の影の震え" },
-              { label: "対策", text: "クリップ空間の閾値ガードと、視錐台球半径＋テクセル単位スナップを実装" }
-            ],
-            tags: ["Spot / Point 6面", "CSM 3カスケード", "Texel Snapping"]
-          }
-        ],
-        comparisons: [
-          {
-            before: "assets/works/lighting-simulation/VisualizeCascadesOff.png",
-            after: "assets/works/lighting-simulation/VisualizeCascadesOn.png",
-            beforeLabel: "通常表示",
-            afterLabel: "カスケード可視化",
-            caption: "CSM 可視化 & 複数ライトシャドウ（緑・黄・赤の距離別カスケード境界）"
-          }
-        ]
-      },
-      {
-        category: "エディタ",
-        title: "ホットリロード / GPU ピッキング / Undo・Redo",
-        summary: "実験・検証の効率を高めるシェーダー再読み込み、GPU ピッキング、操作履歴管理を備えています。",
-        items: [
-          {
-            title: "実験エディタ基盤（ホットリロード / GPU ピッキング / GPU プロファイラ）",
-            body: "VS / PS / CS の即時再読み込み、1×1 ステージングコピーによるオブジェクト選択、パス単位の計測を実装",
-            tags: ["VS/PS/CS ホットリロード", "GPU ピッキング", "GPU プロファイラ (Timestamp)", "Buffer Preview"]
-          },
-          {
-            title: "課題：Undo / Redo における毎フレーム記録・ID ズレ対策",
-            rows: [
-              { label: "原因", text: "カメラ座標や再生時刻による毎フレーム履歴積み上がりと ID ズレ" },
-              { label: "対策", text: "スナップショット除外・ドラッグ中保留・復元時再同期で「1操作=1履歴」を実現" }
-            ],
-            tags: ["未保存検知 (*表示・確認モーダル)"]
+            title: "つまずいたところ：Undo/Redo で毎フレーム履歴が溜まる・ID がズレる",
+            body: "カメラ座標や再生時間までスナップショットに含めていたせいで毎フレーム履歴が積み上がり、さらに削除や復元時に ID がズレる問題が起きました。変わらない項目はスナップショットから除外し、スライダーのドラッグ中は履歴を保留して離した瞬間だけ記録、復元時に ID を再同期することで「1操作＝1履歴」に直しました。"
           }
         ],
         gallery: [
@@ -351,64 +292,7 @@ const WORKS = [
         ]
       }
     ],
-    challenges: [
-      {
-        title: "配列シャドウマップと ImGui プレビューの次元不一致解消",
-        rows: [
-          { label: "原因", text: "複数ライト用の配列テクスチャと 2D 前提の UI プレビューの次元不一致" },
-          { label: "対策", text: "先頭スライスのみをコピーする 2D プレビュー用テクスチャを分離" }
-        ],
-        tags: ["Texture2DArray", "2D SRV", "CopySubresourceRegion"]
-      },
-      {
-        title: "透視投影シャドウの背後投影と CSM チラつき防止",
-        rows: [
-          { label: "原因", text: "w 除算符号反転による偽影と、カメラ移動時の影の震え" },
-          { label: "対策", text: "クリップ空間の閾値ガードと、視錐台球半径＋テクセル単位スナップを実装" }
-        ],
-        tags: ["Spot / Point 6面", "CSM 3カスケード", "Texel Snapping"]
-      },
-      {
-        title: "Compute Shader のリソースハザードと原子性担保",
-        rows: [
-          { label: "原因", text: "3,456スレッドの同時書き込み競合と、後続パスでの読み書き衝突" },
-          { label: "対策", text: "アトミック加算で競合を解消し、CS 実行直後に UAV / SRV を必ず解除" }
-        ],
-        tags: ["Clustered Shading", "最大256灯", "InterlockedAdd"]
-      },
-      {
-        title: "Undo / Redo における毎フレーム記録・ID ズレ対策",
-        rows: [
-          { label: "原因", text: "カメラ座標や再生時刻による毎フレーム履歴積み上がりと ID ズレ" },
-          { label: "対策", text: "スナップショット除外・ドラッグ中保留・復元時再同期で「1操作=1履歴」を実現" }
-        ]
-      },
-      {
-        title: "二重フラグ管理による状態不整合の修正",
-        rows: [
-          { label: "原因", text: "パス全体と機能単位のフラグ不整合により UI から有効化不可" },
-          { label: "対策", text: "原因を切り分け、UI 操作時に両フラグを自動同期するよう修正" }
-        ],
-        tags: ["EdgeRimPass", "シーン JSON 連携"]
-      }
-    ],
-    highlights: [
-      {
-        title: "10パス構成の Deferred レンダリングパイプライン",
-        body: "Shadow から G-Buffer、ライティング、各種ポスト処理まで一貫構築",
-        tags: ["MRT 4枚", "SSAO", "SSR", "VolumetricFog", "EdgeRim", "Bloom", "ToneMap", "SMAA"]
-      },
-      {
-        title: "統一 LightData（全11種）と Split-Sum IBL",
-        body: "11種のライトを単一バッファで管理し、HDR 環境マップから IBL 用テクスチャを生成",
-        tags: ["StructuredBuffer (112B)", "Area / IES", "512×512 Cubemap", "Irradiance / Prefilter / BRDF LUT"]
-      },
-      {
-        title: "PBR ⇔ 2.5D セルルック融合と実験エディタ基盤",
-        body: "動的カーブによる連続ブレンドと、ホットリロード・GPU ピッキングを備えた実験環境",
-        tags: ["256×1 動的カーブ", "9種シェーディング", "VS/PS/CS ホットリロード", "GPU ピッキング"]
-      }
-    ],
+    highlights: [],
     media: {
       thumbnail: "assets/works/lighting-simulation/スクリーンショット 2026-12-05 163714.png",
       video: "",
@@ -421,7 +305,16 @@ const WORKS = [
           caption: "PBR ⇔ 2.5D セルルック比較（左右ドラッグで質感を比較できます）"
         }
       ],
-      gallery: []
+      gallery: [
+        {
+          src: "assets/works/lighting-simulation/Sell2.5D.png",
+          caption: "PBR（リアル調）と 2.5D セルルック（アニメ調）の融合"
+        },
+        {
+          src: "assets/works/lighting-simulation/Defo.png",
+          caption: "基本シーンのライティング描画全体像"
+        }
+      ]
     },
     links: [
       { label: "GitHub", url: "https://github.com/muramatsu-hidetoshi/Lightingsimulation" }
@@ -437,67 +330,49 @@ const WORKS = [
     teamSize: "チーム制作（4名）",
     role: "Player・当たり判定システム・エフェクト実装",
     origin: "2025年の Siv3D ゲームジャムへの参加をきっかけに制作しました。\n\nチーム制作を経験しておきたかったことと、Siv3D を実際に触って開発してみたかったことがきっかけです。",
-    commitment: "当時学んでいたオブジェクト指向とクラス設計を実践で活かすため、役割ごとの責務を意識して実装しました。",
+    commitment: "一番こだわったのは、初めてのチーム制作でも作業がぶつからないように役割ごとのクラス分けを意識した点です。2週間という短い期間で4人が同時にコードを書くため、各自がバラバラに組むと当たり判定の認識ズレや修正のしにくさが出ると考えました。そこで処理を役割ごとに分離し、当たり判定も共通の関数にまとめて誰でも同じルールで使えるようにしています。",
+    teamRole: "4人チームの中で、主にプレイヤーまわりの実装と共通の当たり判定、攻撃・ヒット時のエフェクトを担当しました。\n\n・プレイヤーの移動・攻撃など操作まわりの挙動\n・チーム全体で使う共通当たり判定（Collision.hpp）の実装\n・攻撃や接触時の視覚エフェクト演出",
     techAreas: [
       {
-        category: "ゲーム実装",
-        title: "Player 挙動 / 視覚エフェクト",
-        summary: "プレイヤーの操作感・挙動ロジックと、攻撃・接触時の視覚エフェクトを担当しました。",
-        items: [
-          {
-            title: "Player・エフェクト実装",
-            body: "プレイヤー操作・攻撃/接触時の演出を一貫して実装",
-            tags: ["Player 挙動", "エフェクト"]
-          }
-        ]
-      },
-      {
         category: "当たり判定",
-        title: "共通当たり判定ラッパー（Collision.hpp）",
-        summary: "チーム内で判定仕様を統一するため、共通の当たり判定ラッパーを用意しました。",
+        title: "共通当たり判定（Collision.hpp）",
+        summary: "チーム内で判定のルールがバラバラにならないよう、共通で使える当たり判定の仕組みを用意しました。",
         items: [
           {
-            title: "課題：短期間での仕様ズレ・チーム連携課題の解決",
-            rows: [
-              { label: "原因", text: "2週間の短期制作かつ初のチーム開発による当たり判定・役割分担の認識ズレ" },
-              { label: "対策", text: "こまめなすり合わせと、共通当たり判定ラッパー（Collision.hpp）の一部導入で仕様を統一" }
-            ],
-            tags: ["Collision.hpp", "矩形判定"]
+            title: "なぜ作ったか",
+            body: "それぞれが自分の担当箇所で独自に当たり判定を書くと、座標の基準や判定の広さがズレてバグの原因になりやすいため、誰でも同じルールで呼べる共通の部品にまとめました。"
+          },
+          {
+            title: "仕組み",
+            body: "よく使う矩形（四角形）などの当たり判定処理を Collision.hpp に切り出し、プレイヤー側・敵側のどちらからでも同じ関数を呼び出して判定できるようにしています。"
+          },
+          {
+            title: "つまずいたところ：短期間での認識ズレ",
+            body: "2週間の短期制作かつ初めてのチーム開発だったため、最初は「どこからどこまでを当たり判定とするか」の認識がメンバー間でズレていました。こまめに画面を見ながらすり合わせつつ、共通の当たり判定ラッパーを導入したことで判定のズレを減らせました。"
           }
         ]
       },
       {
         category: "設計",
-        title: "責務を意識したクラス・オブジェクト指向設計",
-        summary: "4名チームで処理を分担しやすいよう、役割ごとの責務を意識したクラス構造で実装しました。",
+        title: "役割ごとのクラス分け（並行開発・競合対策）",
+        summary: "4人チームで同時に開発を進めても作業がぶつかりにくいよう、役割ごとにクラスを分けて実装しました。",
         items: [
           {
-            title: "クラス・オブジェクト指向設計",
-            body: "担当箇所を分離しやすい構造により、短期間での並行開発に対応"
+            title: "なぜ作ったか",
+            body: "2週間という短い期間で4人が同時に作業を進めるには、1つのファイルに処理が集中しないように分担しやすくする必要がありました。当時学んでいたオブジェクト指向を活かし、担当ごとに分離できる構造を意識しました。"
+          },
+          {
+            title: "仕組み",
+            body: "プレイヤー・敵・当たり判定など役割ごとにクラスとファイルを分け、他の人の処理を壊さずに自分の担当箇所を進められるように整理しています。"
+          },
+          {
+            title: "つまずいたところ：Git のマージとコードの競合",
+            body: "序盤は同じファイルを複数人で触ってしまい、Git でマージするときにコードが競合（コンフリクト）して修正に手間取りました。クラスを分けて担当ファイルをはっきりさせ、こまめに共有・マージするようにしてからは競合をぐっと減らせました。"
           }
         ]
       }
     ],
-    challenges: [
-      {
-        title: "短期間での仕様ズレ・チーム連携課題の解決",
-        rows: [
-          { label: "原因", text: "2週間の短期制作かつ初のチーム開発による当たり判定・役割分担の認識ズレ" },
-          { label: "対策", text: "こまめなすり合わせと、共通当たり判定ラッパー（Collision.hpp）の一部導入で仕様を統一" }
-        ]
-      }
-    ],
-    highlights: [
-      {
-        title: "Player・当たり判定・エフェクト実装",
-        body: "プレイヤー操作・攻撃/接触の判定システム・視覚エフェクトを一貫して担当",
-        tags: ["Player 挙動", "Collision.hpp", "エフェクト"]
-      },
-      {
-        title: "クラス・オブジェクト指向設計",
-        body: "チーム間で処理を分担しやすいよう、責務を意識したクラス構造で実装"
-      }
-    ],
+    highlights: [],
     media: {
       thumbnail: "assets/works/kodou-no-yaiba/image.png",
       video: "https://youtu.be/-NPBq7niJcM",

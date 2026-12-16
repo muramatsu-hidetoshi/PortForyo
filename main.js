@@ -21,6 +21,8 @@ const detailOriginWrap = document.getElementById("detail-origin-wrap");
 const detailOrigin = document.getElementById("detail-origin");
 const detailCommitmentWrap = document.getElementById("detail-commitment-wrap");
 const detailCommitment = document.getElementById("detail-commitment");
+const detailRoleWrap = document.getElementById("detail-role-wrap");
+const detailRole = document.getElementById("detail-role");
 const detailMedia = document.getElementById("detail-media");
 const detailStoryWrap = document.getElementById("detail-story-wrap");
 const detailStoryTitle = document.getElementById("detail-story-title");
@@ -1202,6 +1204,7 @@ function showDetail(work) {
   detailSummary.textContent = work.summary || "";
   renderParagraphBlock(detailOrigin, detailOriginWrap, work.origin);
   renderParagraphBlock(detailCommitment, detailCommitmentWrap, work.commitment);
+  renderParagraphBlock(detailRole, detailRoleWrap, work.teamRole);
   renderDetailMedia(work);
   renderDetailStory(work.story);
   const hasTechAreas = Array.isArray(work.techAreas) && work.techAreas.length > 0;

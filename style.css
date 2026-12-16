@@ -835,7 +835,7 @@ button:active {
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius);
   width: 100%;
-  max-width: 820px;
+  max-width: min(1360px, 94vw);
   max-height: 90vh;
   display: flex;
   flex-direction: column;
@@ -1011,14 +1011,13 @@ button:active {
 .detail-kv-list {
   margin: 8px 0 0;
   display: grid;
-  gap: 6px;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: baseline;
 }
 
 .detail-kv-row {
-  display: grid;
-  grid-template-columns: 52px 1fr;
-  gap: 8px;
-  align-items: baseline;
+  display: contents;
   font-size: 0.9rem;
   line-height: 1.7;
 }
@@ -1030,8 +1029,27 @@ button:active {
   color: var(--accent);
   background-color: var(--accent-soft);
   border: 1px solid var(--accent-border);
+  border-radius: 4px;
   text-align: center;
-  padding: 1px 4px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .detail-kv-list {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .detail-kv-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .detail-kv-row dt {
+    justify-self: start;
+  }
 }
 
 .detail-kv-row dd {

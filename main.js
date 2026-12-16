@@ -22,6 +22,9 @@ const detailOrigin = document.getElementById("detail-origin");
 const detailCommitmentWrap = document.getElementById("detail-commitment-wrap");
 const detailCommitment = document.getElementById("detail-commitment");
 const detailMedia = document.getElementById("detail-media");
+const detailStoryWrap = document.getElementById("detail-story-wrap");
+const detailStoryTitle = document.getElementById("detail-story-title");
+const detailStory = document.getElementById("detail-story");
 const detailTechAreasWrap = document.getElementById("detail-tech-areas-wrap");
 const detailTechAreas = document.getElementById("detail-tech-areas");
 const detailChallengesWrap = document.getElementById("detail-challenges-wrap");
@@ -593,7 +596,7 @@ function appendComparisonsAndGallery(containerEl, media, title, onEmpty) {
 }
 
 /**
- * 詳細パネルのメディア領域を描画する（未設定・読込失敗時は非表示）
+ * 詳細パネルのメディア領域を Steam 風カルーセルで描画する（未設定・読込失敗時は非表示）
  * @param {WorkItem} work
  */
 function renderDetailMedia(work) {
@@ -601,10 +604,116 @@ function renderDetailMedia(work) {
   const media = work.media || {};
   const title = work.title || "制作実績";
 
-  const hideIfEmpty = () => {
-    if (detailMedia.childElementCount === 0) {
+  const carousel = document.createElement("div");
+  carousel.className = "media-carousel";
+
+  const stage = document.createElement("div");
+  stage.className = "media-carousel-stage";
+
+  const track = document.createElement("div");
+  track.className = "media-carousel-track";
+
+  const thumbs = document.createElement("div");
+  thumbs.className = "media-carousel-thumbs";
+  thumbs.setAttribute("role", "tablist");
+  thumbs.setAttribute("aria-label", `${title} メディア切り替え`);
+
+  const prevBtn = document.createElement("button");
+  prevBtn.type = "button";
+  prevBtn.className = "media-carousel-nav media-carousel-prev";
+  prevBtn.setAttribute("aria-label", "前のメディアへ");
+  prevBtn.textContent = "‹";
+
+  const nextBtn = document.createElement("button");
+  nextBtn.type = "button";
+  nextBtn.className = "media-carousel-nav media-carousel-next";
+  nextBtn.setAttribute("aria-label", "次のメディアへ");
+  nextBtn.textContent = "›";
+
+  /** @type {Array<{ slide: HTMLElement, thumbBtn: HTMLButtonElement, isVideo: boolean }>} */
+  const entries = [];
+  let activeIndex = 0;
+
+  const setActiveIndex = (idx) => {
+    if (entries.length === 0) return;
+    const clamped = Math.max(0, Math.min(idx, entries.length - 1));
+    activeIndex = clamped;
+    entries.forEach((entry, i) => {
+      const isCurrent = i === clamped;
+      entry.thumbBtn.classList.toggle("is-active", isCurrent);
+      entry.thumbBtn.setAttribute("aria-selected", isCurrent ? "true" : "false");
+      if (!isCurrent && entry.isVideo) {
+        const videoEl = entry.slide.querySelector("video");
+        if (videoEl && !videoEl.paused) videoEl.pause();
+      }
+    });
+  };
+
+  const syncControls = () => {
+    const count = entries.length;
+    if (count === 0) {
       detailMedia.hidden = true;
+      return;
     }
+    const multi = count > 1;
+    thumbs.hidden = !multi;
+    prevBtn.hidden = !multi;
+    nextBtn.hidden = !multi;
+    if (activeIndex >= count) setActiveIndex(count - 1);
+    else setActiveIndex(activeIndex);
+  };
+
+  const addSlide = (contentEl, options = {}) => {
+    const slide = document.createElement("div");
+    slide.className = "media-carousel-slide";
+    slide.appendChild(contentEl);
+
+    const thumbBtn = document.createElement("button");
+    thumbBtn.type = "button";
+    thumbBtn.className = "media-thumb-btn";
+    thumbBtn.setAttribute("role", "tab");
+    thumbBtn.setAttribute("aria-label", options.label || `メディア ${entries.length + 1}`);
+
+    if (options.thumbSrc && isSafeUrl(options.thumbSrc)) {
+      const img = document.createElement("img");
+      img.src = options.thumbSrc.trim();
+      img.alt = "";
+      img.loading = "lazy";
+      thumbBtn.appendChild(img);
+    } else {
+      const placeholder = document.createElement("span");
+      placeholder.className = "media-thumb-placeholder";
+      placeholder.textContent = options.isVideo ? "VIDEO" : "MEDIA";
+      thumbBtn.appendChild(placeholder);
+    }
+
+    if (options.badge) {
+      const badge = document.createElement("span");
+      badge.className = "media-thumb-badge";
+      badge.textContent = options.badge;
+      thumbBtn.appendChild(badge);
+    }
+
+    const entry = { slide, thumbBtn, isVideo: Boolean(options.isVideo) };
+    entries.push(entry);
+
+    thumbBtn.addEventListener("click", () => {
+      const idx = entries.indexOf(entry);
+      if (idx === -1) return;
+      track.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+      setActiveIndex(idx);
+    });
+
+    track.appendChild(slide);
+    thumbs.appendChild(thumbBtn);
+
+    return () => {
+      const idx = entries.indexOf(entry);
+      if (idx !== -1) entries.splice(idx, 1);
+      slide.remove();
+      thumbBtn.remove();
+      syncControls();
+    };
   };
 
   if (isSafeUrl(media.video)) {
@@ -614,7 +723,6 @@ function renderDetailMedia(work) {
       if (window.location.protocol === "file:") {
         const fallback = document.createElement("div");
         fallback.className = "detail-video-fallback";
-
         const msg = createTextParagraph(
           "ローカル環境（file://）では YouTube の仕様により埋め込み再生できないため、下のボタンから YouTube でご視聴ください。"
         );
@@ -624,9 +732,8 @@ function renderDetailMedia(work) {
         link.className = "btn btn-primary";
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-
         fallback.append(msg, link);
-        detailMedia.appendChild(fallback);
+        addSlide(fallback, { thumbSrc: media.thumbnail, badge: "▶", label: `${title} 動画`, isVideo: true });
       } else {
         const iframe = document.createElement("iframe");
         iframe.className = "detail-video-frame";
@@ -635,7 +742,7 @@ function renderDetailMedia(work) {
         iframe.referrerPolicy = "strict-origin-when-cross-origin";
         iframe.allowFullscreen = true;
         iframe.loading = "lazy";
-        detailMedia.appendChild(iframe);
+        addSlide(iframe, { thumbSrc: media.thumbnail, badge: "▶", label: `${title} 動画`, isVideo: true });
       }
     } else {
       const video = document.createElement("video");
@@ -643,25 +750,97 @@ function renderDetailMedia(work) {
       video.controls = true;
       video.preload = "metadata";
       video.playsInline = true;
-      video.addEventListener("error", () => {
-        video.remove();
-        hideIfEmpty();
+      if (isSafeUrl(media.thumbnail)) video.poster = media.thumbnail.trim();
+      const removeSlide = addSlide(video, {
+        thumbSrc: media.thumbnail,
+        badge: "▶",
+        label: `${title} 紹介動画`,
+        isVideo: true
       });
-      detailMedia.appendChild(video);
+      video.addEventListener("error", removeSlide);
     }
   }
 
-  appendComparisonsAndGallery(detailMedia, media, title, hideIfEmpty);
+  const comparisonItems = Array.isArray(media.comparisons)
+    ? media.comparisons.filter((c) => c && isSafeUrl(c.before) && isSafeUrl(c.after))
+    : [];
+  comparisonItems.forEach((comp, idx) => {
+    let removeSlide = () => {};
+    const fig = createComparisonSlider(comp, title, () => removeSlide());
+    removeSlide = addSlide(fig, {
+      thumbSrc: comp.after,
+      badge: "比較",
+      label: comp.caption || `${title} 比較 ${idx + 1}`
+    });
+  });
 
-  const hasGallery = Array.isArray(media.gallery) && media.gallery.some((g) => g && isSafeUrl(g.src));
-  const hasComparisons = Array.isArray(media.comparisons) && media.comparisons.some((c) => c && isSafeUrl(c.before) && isSafeUrl(c.after));
-  if (!hasGallery && !hasComparisons && isSafeUrl(media.thumbnail)) {
+  const galleryItems = Array.isArray(media.gallery)
+    ? media.gallery.filter((g) => g && isSafeUrl(g.src))
+    : [];
+  galleryItems.forEach((g, idx) => {
+    let removeSlide = () => {};
+    const alt = g.caption || `${title} スクリーンショット ${idx + 1}`;
+    const fig = createClickableFigure(g.src.trim(), alt, g.caption, () => removeSlide());
+    removeSlide = addSlide(fig, {
+      thumbSrc: g.src,
+      label: alt
+    });
+  });
+
+  if (entries.length === 0 && isSafeUrl(media.thumbnail)) {
+    let removeSlide = () => {};
     const alt = work.title ? `${work.title} のスクリーンショット` : "制作実績画像";
-    const fig = createClickableFigure(media.thumbnail.trim(), alt, "", hideIfEmpty);
-    detailMedia.appendChild(fig);
+    const fig = createClickableFigure(media.thumbnail.trim(), alt, "", () => removeSlide());
+    removeSlide = addSlide(fig, {
+      thumbSrc: media.thumbnail,
+      label: alt
+    });
   }
 
-  detailMedia.hidden = detailMedia.childElementCount === 0;
+  if (entries.length === 0) {
+    detailMedia.hidden = true;
+    return;
+  }
+
+  prevBtn.addEventListener("click", () => {
+    const targetIdx = activeIndex > 0 ? activeIndex - 1 : entries.length - 1;
+    const targetSlide = entries[targetIdx].slide;
+    track.scrollTo({ left: targetSlide.offsetLeft, behavior: "smooth" });
+    setActiveIndex(targetIdx);
+  });
+
+  nextBtn.addEventListener("click", () => {
+    const targetIdx = activeIndex < entries.length - 1 ? activeIndex + 1 : 0;
+    const targetSlide = entries[targetIdx].slide;
+    track.scrollTo({ left: targetSlide.offsetLeft, behavior: "smooth" });
+    setActiveIndex(targetIdx);
+  });
+
+  let scrollRaf = 0;
+  track.addEventListener("scroll", () => {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      const center = track.scrollLeft + track.clientWidth / 2;
+      let nearest = 0;
+      let minDist = Infinity;
+      entries.forEach((entry, i) => {
+        const slideCenter = entry.slide.offsetLeft + entry.slide.offsetWidth / 2;
+        const dist = Math.abs(center - slideCenter);
+        if (dist < minDist) {
+          minDist = dist;
+          nearest = i;
+        }
+      });
+      if (nearest !== activeIndex) setActiveIndex(nearest);
+    });
+  }, { passive: true });
+
+  stage.append(track, prevBtn, nextBtn);
+  carousel.append(stage, thumbs);
+  detailMedia.appendChild(carousel);
+  detailMedia.hidden = false;
+  syncControls();
 }
 
 /**
@@ -777,6 +956,107 @@ function renderTitleBodyList(listTargetEl, wrapEl, rawItems, countEl) {
   if (countEl) {
     countEl.textContent = items.length > 0 ? `${items.length}件 — クリックで詳細を見る` : "";
   }
+}
+
+/**
+ * 開発ストーリー（起・承・転・結）を描画する
+ * @param {{ title?: string, steps?: Array<any> } | undefined} story
+ */
+function renderDetailStory(story) {
+  if (!detailStoryWrap || !detailStory) return;
+  detailStory.textContent = "";
+  if (detailStoryTitle) detailStoryTitle.textContent = "";
+
+  const steps = story && Array.isArray(story.steps) ? story.steps.filter(Boolean) : [];
+  if (steps.length === 0) {
+    detailStoryWrap.hidden = true;
+    return;
+  }
+
+  if (detailStoryTitle && story.title) {
+    detailStoryTitle.textContent = story.title;
+  }
+
+  steps.forEach((item) => {
+    const card = document.createElement("section");
+    card.className = "story-card";
+
+    const head = document.createElement("div");
+    head.className = "story-card-head";
+
+    if (item.step) {
+      const badge = document.createElement("span");
+      badge.className = "story-step-badge";
+      badge.textContent = item.step;
+      head.appendChild(badge);
+    }
+
+    if (item.heading) {
+      const h4 = document.createElement("h4");
+      h4.className = "story-step-heading";
+      h4.textContent = item.heading;
+      head.appendChild(h4);
+    }
+
+    card.appendChild(head);
+
+    if (Array.isArray(item.paragraphs)) {
+      item.paragraphs.forEach((text) => {
+        if (!text) return;
+        const p = createTextParagraph(text);
+        p.className = text.trim().startsWith("※") ? "story-note" : "story-para";
+        card.appendChild(p);
+      });
+    }
+
+    if (Array.isArray(item.specs) && item.specs.length > 0) {
+      const dl = document.createElement("dl");
+      dl.className = "story-specs";
+      item.specs.forEach((spec) => {
+        if (!spec || !spec.label || !spec.text) return;
+        const row = document.createElement("div");
+        row.className = "story-spec-row";
+        const dt = document.createElement("dt");
+        dt.textContent = spec.label;
+        const dd = document.createElement("dd");
+        dd.textContent = spec.text;
+        row.append(dt, dd);
+        dl.appendChild(row);
+      });
+      card.appendChild(dl);
+    }
+
+    if (Array.isArray(item.bullets) && item.bullets.length > 0) {
+      const ul = document.createElement("ul");
+      ul.className = "story-bullets";
+      item.bullets.forEach((b) => {
+        if (!b || !b.title) return;
+        const li = document.createElement("li");
+        const strong = document.createElement("strong");
+        strong.className = "highlight-title";
+        strong.textContent = b.title;
+        li.appendChild(strong);
+        if (b.text) {
+          const span = document.createElement("span");
+          span.className = "highlight-body";
+          span.textContent = b.text;
+          li.appendChild(span);
+        }
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+    }
+
+    if (item.outro) {
+      const outro = createTextParagraph(item.outro);
+      outro.className = "story-para story-outro";
+      card.appendChild(outro);
+    }
+
+    detailStory.appendChild(card);
+  });
+
+  detailStoryWrap.hidden = false;
 }
 
 /**
@@ -923,6 +1203,7 @@ function showDetail(work) {
   renderParagraphBlock(detailOrigin, detailOriginWrap, work.origin);
   renderParagraphBlock(detailCommitment, detailCommitmentWrap, work.commitment);
   renderDetailMedia(work);
+  renderDetailStory(work.story);
   const hasTechAreas = Array.isArray(work.techAreas) && work.techAreas.length > 0;
   if (hasTechAreas) {
     renderTechAreas(work.techAreas);

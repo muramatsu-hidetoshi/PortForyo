@@ -212,16 +212,30 @@ function setSkillFilter(skillName) {
   });
 
   const worksList = typeof WORKS !== "undefined" && Array.isArray(WORKS) ? WORKS : [];
-  const cards = listEl.querySelectorAll(".work-item");
+  const cards = listEl.querySelectorAll(".roadmap-board");
   cards.forEach((card, idx) => {
     const work = worksList[idx];
+    const chips = card.querySelectorAll(".material-orb");
     if (!activeSkillFilter) {
       card.classList.remove("is-matched", "is-dimmed");
+      chips.forEach((c) => c.classList.remove("is-highlighted"));
       return;
     }
     const matched = doesWorkMatchSkill(work, activeSkillFilter);
     card.classList.toggle("is-matched", matched);
     card.classList.toggle("is-dimmed", !matched);
+
+    const targetLower = activeSkillFilter.trim().toLowerCase();
+    chips.forEach((chip) => {
+      const chipText = (chip.textContent || "").trim().toLowerCase();
+      const hit =
+        matched &&
+        (chipText === targetLower ||
+          chipText.startsWith(targetLower) ||
+          (targetLower === "dear imgui" && chipText.includes("imgui")) ||
+          (targetLower === "sol2" && chipText.includes("sol2")));
+      chip.classList.toggle("is-highlighted", hit);
+    });
   });
 
   if (!worksFilterStatus) return;
@@ -354,7 +368,262 @@ function createFrameTimeLine(frameTime) {
 }
 
 /**
- * 実績一覧を描画する
+ * 文字列を指定文字数以内に自然な区切りで収める
+ * @param {string} text
+ * @param {number} maxLen
+ * @returns {string}
+ */
+function truncateText(text, maxLen) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  return `${clean.slice(0, maxLen).trim()}…`;
+}
+
+/**
+ * 作品データから「なぜ作ったか」「壁と突破」の要約を抽出する
+ * @param {WorkItem} work
+ * @returns {{ purpose: string, breakthroughTitle: string, breakthroughBody: string }}
+ */
+function extractCraftNodes(work) {
+  let purpose = "";
+  if (typeof work.origin === "string" && work.origin.trim()) {
+    purpose = truncateText(work.origin.split("\n")[0], 86);
+  } else if (Array.isArray(work.origin) && work.origin.length > 0) {
+    purpose = truncateText(work.origin[0], 86);
+  } else {
+    purpose = truncateText(work.summary || "", 86);
+  }
+
+  let breakthroughTitle = "壁と突破";
+  let breakthroughBody = truncateText(work.commitment || work.summary || "", 88);
+
+  if (Array.isArray(work.techAreas)) {
+    for (const area of work.techAreas) {
+      if (!area || !Array.isArray(area.items)) continue;
+      const stumble = area.items.find(
+        (it) => it && typeof it === "object" && typeof it.title === "string" && it.title.includes("つまず")
+      );
+      if (stumble) {
+        breakthroughTitle = stumble.title.replace(/^つまずいたところ[①②③④⑤]?：?/, "").trim() || "壁と突破";
+        breakthroughBody = truncateText(stumble.body || "", 88);
+        break;
+      }
+    }
+  } else if (Array.isArray(work.challenges) && work.challenges.length > 0) {
+    const ch = work.challenges[0];
+    if (typeof ch === "string") {
+      breakthroughBody = truncateText(ch, 88);
+    } else if (ch && typeof ch === "object") {
+      breakthroughTitle = ch.title || "課題と改善";
+      breakthroughBody = truncateText(ch.body || (ch.rows && ch.rows[0] ? ch.rows[0].text : "") || "", 88);
+    }
+  }
+
+  return { purpose, breakthroughTitle, breakthroughBody };
+}
+
+/**
+ * ロードマップ内のノード同士を結ぶ直角SVGパスを計算・描画する
+ * @param {HTMLElement} board
+ */
+function drawRoadmapWires(board) {
+  const svg = board.querySelector(".roadmap-wires");
+  if (!svg) return;
+
+  const orbs = Array.from(board.querySelectorAll(".material-orb"));
+  const memos = Array.from(board.querySelectorAll(".node-memo"));
+  const artNode = board.querySelector(".node-artifact");
+  const artThumb = board.querySelector(".node-artifact .work-thumb") || artNode;
+  if (orbs.length === 0 || memos.length < 2 || !artNode || !artThumb) return;
+
+  const boardRect = board.getBoundingClientRect();
+  if (boardRect.width <= 0 || boardRect.height <= 0) return;
+
+  const relRect = (el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      left: r.left - boardRect.left,
+      right: r.right - boardRect.left,
+      top: r.top - boardRect.top,
+      bottom: r.bottom - boardRect.top,
+      cx: r.left - boardRect.left + r.width * 0.5,
+      cy: r.top - boardRect.top + r.height * 0.5
+    };
+  };
+
+  const orbRects = orbs.map(relRect);
+  const p1 = relRect(memos[0]);
+  const p2 = relRect(memos[1]);
+  const a = relRect(artThumb);
+
+  // CSSの実際の配置で横並びか縦並びかを判定（ブレークポイントとのズレを防止）
+  const isHorizontal = Math.abs(orbRects[0].left - a.left) > 80;
+  const paths = [];
+  const dots = [];
+
+  if (isHorizontal) {
+    const maxOrbRight = Math.max(...orbRects.map((r) => r.right));
+    const busX1 = maxOrbRight + Math.max(12, (p1.left - maxOrbRight) * 0.45);
+    const procMaxRight = Math.max(p1.right, p2.right);
+    const busX2 = procMaxRight + Math.max(12, (a.left - procMaxRight) * 0.5);
+
+    // 各素材粒から1本の合流バス線へ繋ぐ
+    orbRects.forEach((o, idx) => {
+      const target = idx < Math.ceil(orbRects.length / 2) ? p1 : p2;
+      paths.push(`M ${o.right} ${o.cy} L ${busX1} ${o.cy} L ${busX1} ${target.cy} L ${target.left} ${target.cy}`);
+      dots.push([o.right, o.cy]);
+    });
+
+    // 中間メモ2つから右の実機画面へ合流
+    paths.push(
+      `M ${p1.right} ${p1.cy} L ${busX2} ${p1.cy} L ${busX2} ${a.cy} L ${a.left} ${a.cy}`,
+      `M ${p2.right} ${p2.cy} L ${busX2} ${p2.cy} L ${busX2} ${a.cy} L ${a.left} ${a.cy}`
+    );
+    dots.push([p1.left, p1.cy], [p2.left, p2.cy], [a.left, a.cy]);
+  } else {
+    // 縦並び時は、左上の素材から右下へ直角ステップで繋ぐ
+    const spineX = Math.max(12, Math.min(p1.left, p2.left) + 14);
+    const lastOrb = orbRects[orbRects.length - 1];
+    const startX = Math.min(lastOrb.cx, spineX);
+
+    paths.push(
+      `M ${startX} ${lastOrb.bottom} L ${startX} ${p1.top - 10} L ${spineX} ${p1.top - 10} L ${spineX} ${p1.top}`,
+      `M ${spineX} ${p1.bottom} L ${spineX} ${p2.top}`,
+      `M ${spineX} ${p2.bottom} L ${spineX} ${a.top - 10} L ${a.cx} ${a.top - 10} L ${a.cx} ${a.top}`
+    );
+    dots.push([startX, lastOrb.bottom], [spineX, p1.top], [spineX, p2.top], [a.cx, a.top]);
+  }
+
+  const gradId = `wire-grad-${board.dataset.workIndex || "0"}`;
+  svg.setAttribute("viewBox", `0 0 ${boardRect.width} ${boardRect.height}`);
+  svg.textContent = "";
+
+  const ns = "http://www.w3.org/2000/svg";
+  const defs = document.createElementNS(ns, "defs");
+  const grad = document.createElementNS(ns, "linearGradient");
+  grad.id = gradId;
+  grad.setAttribute("x1", isHorizontal ? "0%" : "50%");
+  grad.setAttribute("y1", isHorizontal ? "50%" : "0%");
+  grad.setAttribute("x2", isHorizontal ? "100%" : "50%");
+  grad.setAttribute("y2", isHorizontal ? "50%" : "100%");
+
+  const stop1 = document.createElementNS(ns, "stop");
+  stop1.setAttribute("offset", "0%");
+  stop1.setAttribute("stop-color", "#b84423");
+  const stop2 = document.createElementNS(ns, "stop");
+  stop2.setAttribute("offset", "50%");
+  stop2.setAttribute("stop-color", "#e09132");
+  const stop3 = document.createElementNS(ns, "stop");
+  stop3.setAttribute("offset", "100%");
+  stop3.setAttribute("stop-color", "#22d3ee");
+  grad.append(stop1, stop2, stop3);
+  defs.appendChild(grad);
+  svg.appendChild(defs);
+
+  const isWired = board.classList.contains("is-wired");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  paths.forEach((d) => {
+    const base = document.createElementNS(ns, "path");
+    base.setAttribute("d", d);
+    base.setAttribute("class", "roadmap-wire-base");
+    svg.appendChild(base);
+
+    const flow = document.createElementNS(ns, "path");
+    flow.setAttribute("d", d);
+    flow.setAttribute("class", "roadmap-wire-flow");
+    flow.setAttribute("stroke", `url(#${gradId})`);
+    svg.appendChild(flow);
+
+    const len = typeof flow.getTotalLength === "function" ? Math.ceil(flow.getTotalLength()) : 400;
+    flow.style.strokeDasharray = `${len}`;
+    flow.style.strokeDashoffset = isWired || reduceMotion ? "0" : `${len}`;
+  });
+
+  dots.forEach(([cx, cy], i) => {
+    const circle = document.createElementNS(ns, "circle");
+    circle.setAttribute("cx", String(cx));
+    circle.setAttribute("cy", String(cy));
+    circle.setAttribute("r", "3.5");
+    circle.setAttribute("class", "roadmap-wire-dot");
+    circle.setAttribute("fill", i === dots.length - 1 ? "#22d3ee" : i === 0 ? "#b84423" : "#e09132");
+    svg.appendChild(circle);
+  });
+}
+
+/**
+ * ロードマップのスクロール連動アニメーションとリサイズ追従を初期化する
+ */
+function initRoadmapAnimations() {
+  const boards = listEl.querySelectorAll(".roadmap-board");
+  if (boards.length === 0) return;
+
+  boards.forEach((b) => drawRoadmapWires(b));
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const activateBoard = (board) => {
+    if (board.classList.contains("is-wired")) return;
+    board.classList.add("is-wired");
+    board.querySelectorAll(".roadmap-wire-flow").forEach((flow) => {
+      flow.style.strokeDashoffset = "0";
+    });
+  };
+
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    boards.forEach(activateBoard);
+  } else {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            activateBoard(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.16 }
+    );
+    boards.forEach((b) => observer.observe(b));
+  }
+
+  if ("ResizeObserver" in window) {
+    let rafPending = false;
+    const ro = new ResizeObserver(() => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        boards.forEach((b) => drawRoadmapWires(b));
+      });
+    });
+    boards.forEach((b) => ro.observe(b));
+  } else {
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        boards.forEach((b) => drawRoadmapWires(b));
+      }, 80);
+    });
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      boards.forEach((b) => drawRoadmapWires(b));
+    });
+  }
+
+  boards.forEach((b) => {
+    b.querySelectorAll("img").forEach((img) => {
+      if (!img.complete) {
+        img.addEventListener("load", () => drawRoadmapWires(b), { once: true });
+      }
+    });
+  });
+}
+
+/**
+ * 実績一覧を Dr.STONE 風クラフト工程図として描画する
  */
 function renderWorks() {
   listEl.textContent = "";
@@ -372,7 +641,7 @@ function renderWorks() {
   if (sidebarWorks) {
     const heading = document.createElement("p");
     heading.className = "sidebar-works-label";
-    heading.textContent = "Works Index";
+    heading.textContent = "工程図ショートカット";
     sidebarWorks.appendChild(heading);
 
     const navList = document.createElement("div");
@@ -391,22 +660,84 @@ function renderWorks() {
 
   worksList.forEach((work, index) => {
     const isFeatured = index === 0;
-    const item = document.createElement("div");
-    item.className = isFeatured ? "work-item is-featured" : "work-item";
-    item.addEventListener("pointermove", (e) => {
-      const rect = item.getBoundingClientRect();
-      item.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
-      item.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+    const board = document.createElement("article");
+    board.className = isFeatured ? "roadmap-board is-featured" : "roadmap-board";
+    board.dataset.workIndex = String(index);
+
+    const ns = "http://www.w3.org/2000/svg";
+    const wireSvg = document.createElementNS(ns, "svg");
+    wireSvg.setAttribute("class", "roadmap-wires");
+    wireSvg.setAttribute("aria-hidden", "true");
+    board.appendChild(wireSvg);
+
+    // 列1：個別の石ノード（箱に閉じ込めない独立した素材粒）
+    const col1 = document.createElement("div");
+    col1.className = "roadmap-col roadmap-materials-col";
+    const techs = Array.isArray(work.tech) ? work.tech.slice(0, 5) : [];
+    techs.forEach((t) => {
+      const orb = document.createElement("span");
+      orb.className = "craft-node material-orb";
+      orb.dataset.step = "1";
+      orb.textContent = t;
+      col1.appendChild(orb);
     });
+
+    // 列2：線に寄り添う裸のメモ書き（きっかけ ＋ 壁と突破）
+    const col2 = document.createElement("div");
+    col2.className = "roadmap-col roadmap-process-col";
+    const extracted = extractCraftNodes(work);
+
+    const purposeNode = document.createElement("div");
+    purposeNode.className = "craft-node node-memo";
+    purposeNode.dataset.step = "2";
+    const purposeTag = document.createElement("span");
+    purposeTag.className = "node-memo-label";
+    purposeTag.textContent = "きっかけ";
+    const purposeText = createTextParagraph(extracted.purpose);
+    purposeText.className = "node-memo-text";
+    purposeNode.append(purposeTag, purposeText);
+
+    const breakNode = document.createElement("div");
+    breakNode.className = "craft-node node-memo is-breakthrough";
+    breakNode.dataset.step = "2";
+    const breakTag = document.createElement("span");
+    breakTag.className = "node-memo-label";
+    breakTag.textContent = "壁と突破";
+    const breakTitle = createTextParagraph(extracted.breakthroughTitle);
+    breakTitle.className = "node-memo-title";
+    const breakText = createTextParagraph(extracted.breakthroughBody);
+    breakText.className = "node-memo-text";
+    breakNode.append(breakTag, breakTitle, breakText);
+
+    col2.append(purposeNode, breakNode);
+
+    // 列3：高レイヤー到達点（近代的な実機画面＋飛び出す見出し）
+    const col3 = document.createElement("div");
+    col3.className = "roadmap-col";
+    const artNode = document.createElement("div");
+    artNode.className = "craft-node node-artifact";
+    artNode.dataset.step = "3";
 
     const thumb = createWorkThumbnail(work, isFeatured);
     thumb.addEventListener("click", () => showDetail(work));
 
+    const artMeta = document.createElement("div");
+    artMeta.className = "work-artifact-meta";
+    const genreTag = document.createElement("span");
+    genreTag.className = "work-genre-tag";
+    genreTag.textContent = work.genre || "制作実績";
+    artMeta.appendChild(genreTag);
+
+    if (isFeatured) {
+      const featuredBadge = document.createElement("span");
+      featuredBadge.className = "work-featured-label";
+      featuredBadge.textContent = "代表作";
+      artMeta.appendChild(featuredBadge);
+    }
+
     const title = document.createElement("h3");
     title.className = "work-title";
     title.textContent = work.title || "無題の作品";
-
-    const frameTimeEl = createFrameTimeLine(work.frameTime);
 
     const summary = createTextParagraph(work.summary || "");
     summary.className = "work-summary";
@@ -416,28 +747,18 @@ function renderWorks() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn-primary";
-    btn.textContent = "詳細を見る";
+    btn.textContent = "詳しい工程を開く";
     btn.addEventListener("click", () => showDetail(work));
     actions.appendChild(btn);
 
-    const cardBody = document.createElement("div");
-    cardBody.className = "work-card-body";
+    artNode.append(thumb, artMeta, title, summary, actions);
+    col3.appendChild(artNode);
 
-    if (isFeatured) {
-      const featuredBadge = document.createElement("span");
-      featuredBadge.className = "work-featured-label";
-      featuredBadge.textContent = "代表作・注目実績";
-      cardBody.appendChild(featuredBadge);
-    }
-
-    cardBody.appendChild(title);
-    if (frameTimeEl) cardBody.appendChild(frameTimeEl);
-    cardBody.appendChild(summary);
-    cardBody.appendChild(actions);
-
-    item.append(thumb, cardBody);
-    listEl.appendChild(item);
+    board.append(col1, col2, col3);
+    listEl.appendChild(board);
   });
+
+  requestAnimationFrame(initRoadmapAnimations);
 }
 
 /**
@@ -1505,15 +1826,15 @@ function renderProfile() {
   renderAbout(PROFILE.about);
 }
 
-const WORLD_STYLE_KEY = "portfolio_world_style_v2";
-const VALID_WORLD_STYLES = new Set(["gbuffer", "shader-graph", "action-frame"]);
+const WORLD_STYLE_KEY = "portfolio_world_style_v5";
+const VALID_WORLD_STYLES = new Set(["evolution", "stone", "lab"]);
 
 /**
- * サイト全体の WorldStyle（テーマ・画風）を切り替える
+ * サイト全体の質感テーマを切り替える
  * @param {string} styleName
  */
 function setWorldStyle(styleName) {
-  const target = VALID_WORLD_STYLES.has(styleName) ? styleName : "gbuffer";
+  const target = VALID_WORLD_STYLES.has(styleName) ? styleName : "evolution";
   document.documentElement.dataset.worldStyle = target;
 
   document.querySelectorAll(".style-btn").forEach((btn) => {
@@ -1529,21 +1850,21 @@ function setWorldStyle(styleName) {
 }
 
 /**
- * WorldStyle 切替ボタンと保存済みスタイルを初期化する
+ * 質感切替ボタンと保存済みスタイルを初期化する
  */
 function initWorldStyle() {
-  let saved = "gbuffer";
+  let saved = "evolution";
   try {
-    saved = localStorage.getItem(WORLD_STYLE_KEY) || "gbuffer";
+    saved = localStorage.getItem(WORLD_STYLE_KEY) || "evolution";
   } catch (_) {
-    saved = "gbuffer";
+    saved = "evolution";
   }
 
   setWorldStyle(saved);
 
   document.querySelectorAll(".style-btn[data-style-target]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      setWorldStyle(btn.dataset.styleTarget || "gbuffer");
+      setWorldStyle(btn.dataset.styleTarget || "evolution");
     });
   });
 }

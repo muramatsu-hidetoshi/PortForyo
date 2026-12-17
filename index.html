@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-world-style="gbuffer">
+<html lang="ja" data-world-style="evolution">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+Antique:wght@400;700&display=swap">
 
   <!-- OGP / SNS 共有設定 -->
   <meta property="og:type" content="website">
@@ -19,77 +19,92 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
-  <link rel="stylesheet" href="style.css?v=20261216-01">
-  <script src="data/profile.js?v=20261216-01" defer></script>
-  <script src="data/works.js?v=20261216-01" defer></script>
-  <script src="main.js?v=20261216-01" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261217-03">
+  <script src="data/profile.js?v=20261217-03" defer></script>
+  <script src="data/works.js?v=20261217-03" defer></script>
+  <script src="main.js?v=20261217-03" defer></script>
 </head>
 <body>
   <div class="page-shell">
+    <!-- 序章：石の世界 -->
     <header class="site-header">
-    <h1 id="profile-name">村松 秀哉</h1>
-    <p id="profile-role" class="profile-role">Game / Graphics Programmer</p>
-    <p id="profile-bio" class="profile-bio"></p>
-    <div id="profile-links" class="profile-links" hidden></div>
-    <div class="header-bottom">
-      <nav class="page-nav" aria-label="ページ内目次">
-        <a href="#works">Works</a>
-        <a href="#skills">Skills</a>
-        <a href="#history">History</a>
-        <a href="#about">About</a>
-      </nav>
-    </div>
-    <div id="sidebar-works" class="sidebar-works" hidden></div>
-    <div class="sidebar-foot">
-      <span>HAL東京 ゲーム4年制学科 / 2028年3月卒業予定</span>
-      <span>© 2026 村松 秀哉</span>
-    </div>
-  </header>
-
-  <main>
-    <section id="works" class="section">
-      <h2 class="section-title">Works <span class="section-sub">制作実績</span></h2>
-      <p class="section-lead">まずは代表作の「EaslyEngine」からご覧ください。各カードから動画や解説を開けます。</p>
-      <div id="works-filter-status" class="works-filter-status" hidden></div>
-      <div id="works-list" class="works-grid">読み込み中...</div>
-    </section>
-
-    <section id="skills" class="section">
-      <h2 class="section-title">Skills <span class="section-sub">技術スタック</span></h2>
-      <div id="skills-list" class="skills-grid"></div>
-    </section>
-
-    <section id="history" class="section">
-      <h2 class="section-title">History <span class="section-sub">経歴・資格</span></h2>
-      <ul id="history-list" class="history-list"></ul>
-    </section>
-
-    <section id="about" class="section">
-      <h2 class="section-title">About <span class="section-sub">プロフィール</span></h2>
-      <div id="about-list" class="inspector-panel"></div>
-    </section>
-
-    <footer class="site-footer">
-      <div class="footer-meta">
-        <span>© 2026 村松 秀哉</span>
-        <div class="world-style-switcher" role="group" aria-label="View Mode 切り替え">
-          <span class="world-style-label">View Mode:</span>
-          <button type="button" class="style-btn" data-style-target="gbuffer" aria-pressed="true">G-Buffer</button>
-          <button type="button" class="style-btn" data-style-target="shader-graph" aria-pressed="false">Shader Graph</button>
-          <button type="button" class="style-btn" data-style-target="action-frame" aria-pressed="false">Action Frame</button>
-        </div>
-        <button type="button" id="mobile-preview-btn" class="debug-btn mobile-preview-btn" title="PC上でスマートフォン表示を確認">Mobile Preview</button>
+      <div class="header-top-row">
+        <span class="era-badge">ゼロから組み上げる</span>
+        <nav class="page-nav" aria-label="ページ内目次">
+          <a href="#works">制作工程図</a>
+          <a href="#skills">手持ちの素材</a>
+          <a href="#history">記録</a>
+          <a href="#about">人物</a>
+        </nav>
       </div>
-      <a href="#" class="footer-top">↑ Top</a>
-    </footer>
-  </main>
+
+      <div class="header-main">
+        <div class="header-identity">
+          <h1 id="profile-name">村松 秀哉</h1>
+          <p id="profile-role" class="profile-role">Game / Graphics Programmer</p>
+          <p id="profile-bio" class="profile-bio"></p>
+          <div id="profile-links" class="profile-links" hidden></div>
+        </div>
+        <div id="sidebar-works" class="sidebar-works" hidden></div>
+      </div>
+    </header>
+
+    <main>
+      <!-- クラフト工程図 -->
+      <section id="works" class="section section-works">
+        <div class="section-head">
+          <h2 class="section-title">制作工程図</h2>
+          <p class="section-lead">完成品だけでなく、使った素材と、ぶつかった壁・突破の繋がりごと並べています。</p>
+        </div>
+        <div id="works-filter-status" class="works-filter-status" hidden></div>
+        <div id="works-list" class="roadmap-list">読み込み中...</div>
+      </section>
+
+      <!-- 技術 -->
+      <section id="skills" class="section section-skills">
+        <div class="section-head">
+          <h2 class="section-title">手持ちの素材</h2>
+          <p class="section-lead">押すと、上の工程図でその素材が繋がっている先が光ります。</p>
+        </div>
+        <div id="skills-list" class="skills-grid"></div>
+      </section>
+
+      <!-- 経歴 -->
+      <section id="history" class="section section-history">
+        <div class="section-head">
+          <h2 class="section-title">記録</h2>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+
+      <!-- 自分について -->
+      <section id="about" class="section section-about">
+        <div class="section-head">
+          <h2 class="section-title">人物</h2>
+        </div>
+        <div id="about-list" class="inspector-panel"></div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="footer-meta">
+          <span>© 2026 村松 秀哉</span>
+          <div class="world-style-switcher" role="group" aria-label="質感モード切り替え">
+            <button type="button" class="style-btn" data-style-target="evolution" aria-pressed="true">進化（石→科学）</button>
+            <button type="button" class="style-btn" data-style-target="stone" aria-pressed="false">石板（昼）</button>
+            <button type="button" class="style-btn" data-style-target="lab" aria-pressed="false">研究所（夜）</button>
+          </div>
+          <button type="button" id="mobile-preview-btn" class="debug-btn mobile-preview-btn" title="PC上でスマートフォン表示を確認">スマホ表示確認</button>
+        </div>
+        <a href="#" class="footer-top">上へ戻る</a>
+      </footer>
+    </main>
   </div>
 
   <div id="work-detail" class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
     <div class="modal-dialog">
       <div class="modal-header">
         <h2 id="detail-title" class="modal-title"></h2>
-        <button type="button" id="close-detail-top" class="btn-secondary" aria-label="詳細を閉じる">✕</button>
+        <button type="button" id="close-detail-top" class="btn-secondary" aria-label="詳細を閉じる">閉じる</button>
       </div>
       <div class="modal-body">
         <div id="detail-media" class="detail-media" hidden></div>
@@ -155,11 +170,11 @@
   <div id="mobile-preview-modal" class="modal mobile-preview-modal" role="dialog" aria-modal="true" aria-labelledby="mobile-preview-title" hidden>
     <div class="mobile-preview-shell">
       <div class="mobile-preview-toolbar">
-        <span id="mobile-preview-title" class="mobile-preview-title">Mobile Preview (デバッグ用)</span>
+        <span id="mobile-preview-title" class="mobile-preview-title">スマホ表示確認</span>
         <div class="mobile-preview-controls">
           <button type="button" class="debug-btn preview-size-btn" data-preview-width="375" aria-pressed="false">375px</button>
           <button type="button" class="debug-btn preview-size-btn" data-preview-width="390" aria-pressed="true">390px</button>
-          <button type="button" id="mobile-preview-close" class="btn-secondary" aria-label="プレビューを閉じる">✕</button>
+          <button type="button" id="mobile-preview-close" class="btn-secondary" aria-label="プレビューを閉じる">閉じる</button>
         </div>
       </div>
       <div class="mobile-preview-stage">

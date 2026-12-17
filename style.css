@@ -1,83 +1,87 @@
 /* ==========================================================================
-   質感テーマ: evolution (石→科学) / stone (石板・昼) / lab (研究所・夜)
+   質感テーマ: evolution (乾いた石肌→科学) / stone (石板・無彩色) / lab (岩肌ダーク)
    ========================================================================== */
 :root,
 :root[data-world-style="evolution"] {
-  --bg: #ede7d9;
-  --surface: #e4dccb;
-  --surface-subtle: #dad0bc;
-  --text: #231f1a;
-  --text-muted: #5c5347;
-  --stone-border: #524739;
-  --stone-accent: #b84423;
-  --bronze-bg: #27231e;
-  --bronze-border: #a66a2c;
-  --bronze-accent: #e09132;
-  --future-bg: #0c141b;
-  --future-surface: #121e28;
-  --future-text: #eaf6f6;
-  --future-muted: #8fb2bd;
-  --future-border: rgba(34, 211, 238, 0.45);
+  --bg: #e4e6e1;
+  --surface: #dce0d9;
+  --surface-subtle: #d1d6ce;
+  --text: #1b1f1c;
+  --text-muted: #505752;
+  --stone-border: #3e4540;
+  --stone-accent: #157a5c;
+  --bronze-bg: #1f2421;
+  --bronze-border: #9c6b2f;
+  --bronze-accent: #c98a3a;
+  --future-bg: #0d1614;
+  --future-surface: #13211e;
+  --future-text: #eaf6f2;
+  --future-muted: #8eb5a9;
+  --future-border: rgba(21, 122, 92, 0.55);
   --future-accent: #10b981;
-  --future-glow: #22d3ee;
-  --line: rgba(35, 31, 26, 0.2);
-  --accent: #b84423;
-  --accent-contrast: #f7f3ea;
-  --modal-bg: #f4efe4;
-  --modal-text: #231f1a;
-  --modal-muted: #5c5347;
-  --modal-subtle: #e7dfd0;
+  --future-glow: #34d399;
+  --line: rgba(27, 31, 28, 0.2);
+  --accent: #157a5c;
+  --accent-contrast: #f4f7f5;
+  --modal-bg: #edf0eb;
+  --modal-text: #1b1f1c;
+  --modal-muted: #505752;
+  --modal-subtle: #dfe4dc;
   --font-main: "Zen Kaku Gothic Antique", "Hiragino Kaku Gothic ProN", sans-serif;
 }
 
 :root[data-world-style="stone"] {
-  --bg: #f1ece1;
-  --surface: #e6dfd0;
-  --surface-subtle: #dcd3c1;
-  --text: #1f1c18;
-  --text-muted: #5e5549;
-  --stone-border: #4a4033;
-  --stone-accent: #a83c1f;
-  --bronze-bg: #e6dfd0;
-  --bronze-border: #7a5730;
-  --bronze-accent: #a83c1f;
-  --future-bg: #211e1a;
-  --future-surface: #2c2822;
-  --future-text: #f3ede2;
-  --future-muted: #b5aa99;
-  --future-border: #7a5730;
-  --future-accent: #d97736;
-  --future-glow: #d97736;
-  --line: rgba(31, 28, 24, 0.22);
-  --accent: #a83c1f;
-  --accent-contrast: #f7f3ea;
+  --bg: #e8eae6;
+  --surface: #dfe2dc;
+  --surface-subtle: #d5d9d2;
+  --text: #181b19;
+  --text-muted: #4f5551;
+  --stone-border: #3b403c;
+  --stone-accent: #157a5c;
+  --bronze-bg: #dfe2dc;
+  --bronze-border: #6f5b3e;
+  --bronze-accent: #157a5c;
+  --future-bg: #1b201e;
+  --future-surface: #232a27;
+  --future-text: #ebefec;
+  --future-muted: #a1aba6;
+  --future-border: #4e635a;
+  --future-accent: #22c55e;
+  --future-glow: #34d399;
+  --line: rgba(24, 27, 25, 0.22);
+  --accent: #157a5c;
+  --accent-contrast: #f4f7f5;
+  --modal-bg: #eff1ed;
+  --modal-text: #181b19;
+  --modal-muted: #4f5551;
+  --modal-subtle: #e2e5df;
 }
 
 :root[data-world-style="lab"] {
-  --bg: #0a1117;
-  --surface: #111c26;
-  --surface-subtle: #172634;
-  --text: #e5f1f5;
-  --text-muted: #88a7b5;
-  --stone-border: #2a4559;
-  --stone-accent: #22d3ee;
-  --bronze-bg: #111c26;
-  --bronze-border: #2d5a73;
-  --bronze-accent: #38bdf8;
-  --future-bg: #0d1922;
-  --future-surface: #132533;
-  --future-text: #ecfeff;
-  --future-muted: #8ebbc7;
-  --future-border: rgba(16, 185, 129, 0.55);
-  --future-accent: #10b981;
-  --future-glow: #22d3ee;
-  --line: rgba(229, 241, 245, 0.16);
-  --accent: #10b981;
-  --accent-contrast: #061310;
-  --modal-bg: #0e1821;
-  --modal-text: #e5f1f5;
-  --modal-muted: #93b0bd;
-  --modal-subtle: #152330;
+  --bg: #15181a;
+  --surface: #1e2226;
+  --surface-subtle: #262b30;
+  --text: #e6e8e5;
+  --text-muted: #98a09c;
+  --stone-border: #373e44;
+  --stone-accent: #22c55e;
+  --bronze-bg: #1a1d20;
+  --bronze-border: #9e6e36;
+  --bronze-accent: #d4883a;
+  --future-bg: #101514;
+  --future-surface: #17201e;
+  --future-text: #ecfdf5;
+  --future-muted: #8fb8a4;
+  --future-border: rgba(34, 197, 94, 0.48);
+  --future-accent: #22c55e;
+  --future-glow: #4ade80;
+  --line: rgba(230, 232, 229, 0.16);
+  --accent: #22c55e;
+  --accent-contrast: #07140c;
+  --modal-bg: #1b1f23;
+  --modal-text: #e6e8e5;
+  --modal-muted: #9ca39f;
+  --modal-subtle: #24292e;
 }
 
 html {
@@ -97,20 +101,6 @@ body {
   font-size: 15.5px;
   line-height: 1.9;
   transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-/* 原始的な石の粒感（evolution / stone）と、近代的な方眼（lab） */
-:root[data-world-style="evolution"] body,
-:root[data-world-style="stone"] body {
-  background-image: radial-gradient(rgba(35, 31, 26, 0.08) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-:root[data-world-style="lab"] body {
-  background-image:
-    linear-gradient(to right, rgba(34, 211, 238, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
-  background-size: 28px 28px;
 }
 
 .page-shell {
@@ -193,6 +183,15 @@ button {
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: 0.05em;
+}
+
+.profile-name-sub {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.38em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
 }
 
 .profile-role {
@@ -279,7 +278,9 @@ button {
 }
 
 .section-title {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
+  padding-left: 14px;
+  border-left: 5px solid var(--stone-accent);
   font-size: clamp(1.8rem, 3.2vw, 2.5rem);
   font-weight: 700;
   line-height: 1.2;
@@ -323,22 +324,47 @@ button {
 .roadmap-list {
   display: flex;
   flex-direction: column;
-  gap: clamp(56px, 8vw, 96px);
+  gap: clamp(36px, 5vw, 56px);
 }
 
 .roadmap-board {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(130px, 0.65fr) minmax(200px, 1fr) minmax(260px, 1.35fr);
-  gap: 24px clamp(20px, 3vw, 46px);
+  grid-template-columns: minmax(140px, 0.65fr) minmax(210px, 1fr) minmax(260px, 1.35fr);
+  gap: 24px clamp(20px, 3vw, 44px);
   align-items: center;
-  padding: 12px 0 36px;
-  border-bottom: 1px dashed var(--line);
-  transition: opacity 0.25s ease;
+  padding: clamp(20px, 3vw, 34px);
+  background-color: var(--surface);
+  border: 1.5px solid var(--stone-border);
+  transition: opacity 0.25s ease, border-color 0.25s ease;
+}
+
+.roadmap-board::before,
+.roadmap-board::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.roadmap-board::before {
+  top: -2px;
+  left: -2px;
+  border-top: 3px solid var(--stone-accent);
+  border-left: 3px solid var(--stone-accent);
+}
+
+.roadmap-board::after {
+  right: -2px;
+  bottom: -2px;
+  border-right: 3px solid var(--future-accent);
+  border-bottom: 3px solid var(--future-accent);
 }
 
 .roadmap-board:last-child {
-  border-bottom: none;
+  border-bottom: 1.5px solid var(--stone-border);
 }
 
 .roadmap-board.is-dimmed {
@@ -363,7 +389,8 @@ button {
 
 .roadmap-wire-base {
   fill: none;
-  stroke: rgba(184, 68, 35, 0.18);
+  stroke: var(--stone-accent);
+  stroke-opacity: 0.22;
   stroke-width: 1.5;
 }
 
@@ -424,36 +451,36 @@ button {
   transition-delay: 0.52s;
 }
 
-/* 第1段階：個別の石ノード（箱ではなく粒＋裸の文字） */
+/* 第1段階：個別の石・鉱石素材ノード */
 .material-orb {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  padding: 4px 10px 4px 6px;
-  font-size: 0.84rem;
+  padding: 5px 12px 5px 9px;
+  font-size: 0.83rem;
   font-weight: 700;
   color: var(--text);
-  border-bottom: 1.5px solid var(--stone-border);
-  background-color: transparent;
+  border: 1px solid var(--stone-border);
+  background-color: var(--surface-subtle);
 }
 
 .material-orb:nth-child(even) {
-  margin-left: 16px;
+  margin-left: 14px;
 }
 
 .material-orb::before {
   content: "";
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
   background-color: var(--stone-accent);
-  border: 1.5px solid var(--stone-border);
   flex-shrink: 0;
 }
 
 .material-orb.is-highlighted {
   color: var(--future-accent);
-  border-bottom-color: var(--future-accent);
+  border-color: var(--future-accent);
+  background-color: var(--bg);
 }
 
 .material-orb.is-highlighted::before {
@@ -462,19 +489,20 @@ button {
   box-shadow: 0 0 8px var(--future-glow);
 }
 
-/* 第2段階：線に寄り添う裸のメモ書き（箱の枠・塗りつぶし無し） */
+/* 第2段階：実験・突破ログ */
 .roadmap-process-col {
-  gap: 24px;
+  gap: 16px;
 }
 
 .node-memo {
-  padding: 2px 0 2px 14px;
-  border-left: 2px solid var(--bronze-accent);
+  padding: 10px 14px;
+  border-left: 3px solid var(--bronze-border);
+  background-color: var(--bg);
   color: var(--text);
 }
 
 .node-memo.is-breakthrough {
-  margin-left: 18px;
+  margin-left: 14px;
   border-left-color: var(--stone-accent);
 }
 
@@ -517,8 +545,7 @@ button {
   margin-bottom: 14px;
   overflow: hidden;
   background-color: var(--future-bg);
-  border: 1.5px solid var(--future-border);
-  box-shadow: 0 14px 36px rgba(8, 18, 26, 0.28);
+  border: 2px solid var(--stone-border);
   cursor: pointer;
 }
 

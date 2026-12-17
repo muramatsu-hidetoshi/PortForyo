@@ -1814,7 +1814,17 @@ function renderProfile() {
     return;
   }
 
-  if (PROFILE.name) profileName.textContent = PROFILE.name;
+  if (PROFILE.name) {
+    const parts = String(PROFILE.name).split(/\s*\/\s*/);
+    profileName.textContent = "";
+    profileName.appendChild(document.createTextNode(parts[0] || ""));
+    if (parts[1]) {
+      const sub = document.createElement("span");
+      sub.className = "profile-name-sub";
+      sub.textContent = parts.slice(1).join(" / ");
+      profileName.appendChild(sub);
+    }
+  }
   if (PROFILE.role) profileRole.textContent = PROFILE.role;
 
   profileBio.textContent = PROFILE.bio || "";
@@ -1834,7 +1844,7 @@ const VALID_WORLD_STYLES = new Set(["evolution", "stone", "lab"]);
  * @param {string} styleName
  */
 function setWorldStyle(styleName) {
-  const target = VALID_WORLD_STYLES.has(styleName) ? styleName : "evolution";
+  const target = VALID_WORLD_STYLES.has(styleName) ? styleName : "stone";
   document.documentElement.dataset.worldStyle = target;
 
   document.querySelectorAll(".style-btn").forEach((btn) => {
@@ -1853,11 +1863,11 @@ function setWorldStyle(styleName) {
  * 質感切替ボタンと保存済みスタイルを初期化する
  */
 function initWorldStyle() {
-  let saved = "evolution";
+  let saved = "stone";
   try {
-    saved = localStorage.getItem(WORLD_STYLE_KEY) || "evolution";
+    saved = localStorage.getItem(WORLD_STYLE_KEY) || "stone";
   } catch (_) {
-    saved = "evolution";
+    saved = "stone";
   }
 
   setWorldStyle(saved);

@@ -264,7 +264,45 @@ function setSkillFilter(skillName) {
  * @param {boolean} [isFeatured]
  * @returns {HTMLDivElement}
  */
-function createWorkThumbnail(work, isFeatured) {
+/**
+ * サムネイル要素にホバー時動画プレビューを重ねる（ローカル動画がある場合のみ）
+ * @param {HTMLElement} containerEl
+ * @param {string | undefined} videoPath
+ */
+function attachHoverVideoPreview(containerEl, videoPath) {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion || !isSafeUrl(videoPath) || extractYouTubeId(videoPath)) return;
+
+  const video = document.createElement("video");
+  video.className = "hover-preview-video";
+  video.src = videoPath.trim();
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+  video.addEventListener("error", () => video.remove());
+
+  containerEl.appendChild(video);
+
+  containerEl.addEventListener("mouseenter", () => {
+    containerEl.classList.add("is-video-playing");
+    video.play().catch(() => {});
+  });
+
+  containerEl.addEventListener("mouseleave", () => {
+    containerEl.classList.remove("is-video-playing");
+    video.pause();
+    video.currentTime = 0;
+  });
+}
+
+/**
+ * 作品カードのサムネイル領域を生成する（通常時は画像、カーソルを合わせると動画再生）
+ * @param {WorkItem} work
+ * @param {boolean} _isFeatured
+ * @returns {HTMLDivElement}
+ */
+function createWorkThumbnail(work, _isFeatured) {
   const wrap = document.createElement("div");
   wrap.className = "work-thumb";
 
@@ -278,66 +316,19 @@ function createWorkThumbnail(work, isFeatured) {
     wrap.appendChild(placeholder);
   };
 
-  const showImageThumb = () => {
-    wrap.textContent = "";
-    const thumbPath = work.media && work.media.thumbnail;
-    if (isSafeUrl(thumbPath)) {
-      const img = document.createElement("img");
-      img.src = thumbPath.trim();
-      img.alt = work.title ? `${work.title} のサムネイル` : "作品サムネイル";
-      img.loading = "lazy";
-      img.addEventListener("error", showPlaceholder);
-      wrap.appendChild(img);
-    } else {
-      showPlaceholder();
-    }
-  };
-
-  const videoPath = work.media && work.media.video;
-  const isDesktop = window.matchMedia("(min-width: 768px)").matches;
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const canAutoPlayVideo =
-    Boolean(isFeatured) &&
-    isDesktop &&
-    !reduceMotion &&
-    isSafeUrl(videoPath) &&
-    !extractYouTubeId(videoPath);
-
-  if (canAutoPlayVideo) {
-    const video = document.createElement("video");
-    video.src = videoPath.trim();
-    video.muted = true;
-    video.loop = true;
-    video.playsInline = true;
-    video.preload = "metadata";
-    const thumbPath = work.media && work.media.thumbnail;
-    if (isSafeUrl(thumbPath)) {
-      video.poster = thumbPath.trim();
-    }
-    video.addEventListener("error", showImageThumb);
-    wrap.appendChild(video);
-
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              video.play().catch(() => {});
-            } else {
-              video.pause();
-            }
-          });
-        },
-        { threshold: 0.25 }
-      );
-      observer.observe(video);
-    } else {
-      video.play().catch(() => {});
-    }
-    return wrap;
+  const thumbPath = work.media && work.media.thumbnail;
+  if (isSafeUrl(thumbPath)) {
+    const img = document.createElement("img");
+    img.src = thumbPath.trim();
+    img.alt = work.title ? `${work.title} のサムネイル` : "作品サムネイル";
+    img.loading = "lazy";
+    img.addEventListener("error", showPlaceholder);
+    wrap.appendChild(img);
+  } else {
+    showPlaceholder();
   }
 
-  showImageThumb();
+  attachHoverVideoPreview(wrap, work.media && work.media.video);
   return wrap;
 }
 
@@ -623,7 +614,174 @@ function initRoadmapAnimations() {
 }
 
 /**
- * 実績一覧を Dr.STONE 風クラフト工程図として描画する
+ * 作品から注目ステージ用のプレビュー画像一覧（最大4枚・重複なし）を収集する
+ * @param {WorkItem} work
+ * @returns {Array<{ src: string, label: string }>}
+ */
+function collectWorkPreviewImages(work) {
+  const results = [];
+  const seen = new Set();
+  const pushImg = (src, label) => {
+    if (!isSafeUrl(src)) return;
+    const clean = src.trim();
+    if (seen.has(clean)) return;
+    seen.add(clean);
+    results.push({ src: clean, label: label || work.title || "スクリーンショット" });
+  };
+
+  const media = work.media || {};
+  pushImg(media.thumbnail, work.title);
+  if (Array.isArray(media.gallery)) {
+    media.gallery.forEach((g) => g && pushImg(g.src, g.caption));
+  }
+  if (Array.isArray(media.comparisons)) {
+    media.comparisons.forEach((c) => c && pushImg(c.after, c.caption));
+  }
+  if (Array.isArray(work.techAreas)) {
+    work.techAreas.forEach((area) => {
+      if (!area) return;
+      if (Array.isArray(area.gallery)) {
+        area.gallery.forEach((g) => g && pushImg(g.src, g.caption));
+      }
+      if (Array.isArray(area.comparisons)) {
+        area.comparisons.forEach((c) => c && pushImg(c.after, c.caption));
+      }
+    });
+  }
+  return results.slice(0, 4);
+}
+
+/**
+ * Steam ストアの「注目作品」ステージを描画する
+ * @param {WorkItem[]} worksList
+ */
+function renderFeaturedStage(worksList) {
+  if (!sidebarWorks || worksList.length === 0) return;
+  const tabsEl = document.getElementById("featured-tabs");
+  let activeWorkIndex = 0;
+
+  const renderSlide = (index) => {
+    activeWorkIndex = index;
+    const work = worksList[index];
+    sidebarWorks.textContent = "";
+
+    const previews = collectWorkPreviewImages(work);
+    const mainMediaWrap = document.createElement("div");
+    mainMediaWrap.className = "steam-stage-main";
+
+    const mainBtn = document.createElement("button");
+    mainBtn.type = "button";
+    mainBtn.className = "steam-stage-media-btn";
+    mainBtn.setAttribute("aria-label", `${work.title} の詳細を開く`);
+    mainBtn.addEventListener("click", () => showDetail(work));
+
+    const mainImg = document.createElement("img");
+    mainImg.className = "steam-stage-main-img";
+    mainImg.src = previews[0] ? previews[0].src : "";
+    mainImg.alt = previews[0] ? previews[0].label : work.title || "制作実績";
+    mainBtn.appendChild(mainImg);
+    attachHoverVideoPreview(mainBtn, work.media && work.media.video);
+    mainMediaWrap.appendChild(mainBtn);
+
+    const infoPanel = document.createElement("div");
+    infoPanel.className = "steam-stage-info";
+
+    const meta = document.createElement("div");
+    meta.className = "steam-stage-meta";
+    const genre = document.createElement("span");
+    genre.className = "work-genre-tag";
+    genre.textContent = work.genre || "制作実績";
+    meta.appendChild(genre);
+    if (work.period) {
+      const period = document.createElement("span");
+      period.className = "work-period-tag";
+      period.textContent = work.period;
+      meta.appendChild(period);
+    }
+
+    const title = document.createElement("h3");
+    title.className = "steam-stage-title";
+    title.textContent = work.title || "無題の作品";
+
+    // 2×2 サブサムネイル（ホバー・クリックで左メイン画像を切り替え）
+    const subGrid = document.createElement("div");
+    subGrid.className = "steam-sub-thumbs";
+    previews.forEach((p, idx) => {
+      const subBtn = document.createElement("button");
+      subBtn.type = "button";
+      subBtn.className = idx === 0 ? "steam-sub-thumb is-active" : "steam-sub-thumb";
+      subBtn.setAttribute("aria-label", `${p.label} を表示`);
+      const img = document.createElement("img");
+      img.src = p.src;
+      img.alt = "";
+      img.loading = "lazy";
+      subBtn.appendChild(img);
+
+      const activateThumb = () => {
+        mainImg.src = p.src;
+        mainImg.alt = p.label;
+        subGrid.querySelectorAll(".steam-sub-thumb").forEach((el) => el.classList.remove("is-active"));
+        subBtn.classList.add("is-active");
+      };
+      subBtn.addEventListener("mouseenter", activateThumb);
+      subBtn.addEventListener("click", activateThumb);
+      subGrid.appendChild(subBtn);
+    });
+
+    const summary = createTextParagraph(work.summary || "");
+    summary.className = "steam-stage-summary";
+
+    const techWrap = document.createElement("div");
+    techWrap.className = "steam-stage-tags";
+    (Array.isArray(work.tech) ? work.tech.slice(0, 3) : []).forEach((t) => {
+      const tag = document.createElement("span");
+      tag.className = "steam-stage-tag";
+      tag.textContent = t;
+      techWrap.appendChild(tag);
+    });
+
+    const actionRow = document.createElement("div");
+    actionRow.className = "steam-stage-actions";
+    const detailBtn = document.createElement("button");
+    detailBtn.type = "button";
+    detailBtn.className = "btn-solid";
+    detailBtn.textContent = "詳細を見る";
+    detailBtn.addEventListener("click", () => showDetail(work));
+    actionRow.appendChild(detailBtn);
+
+    infoPanel.append(meta, title);
+    if (previews.length > 1) infoPanel.appendChild(subGrid);
+    infoPanel.append(summary, techWrap, actionRow);
+
+    sidebarWorks.append(mainMediaWrap, infoPanel);
+    sidebarWorks.hidden = false;
+
+    if (tabsEl) {
+      tabsEl.querySelectorAll(".featured-tab-btn").forEach((btn, i) => {
+        btn.setAttribute("aria-selected", String(i === activeWorkIndex));
+      });
+    }
+  };
+
+  if (tabsEl) {
+    tabsEl.textContent = "";
+    worksList.forEach((work, i) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "featured-tab-btn";
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", String(i === 0));
+      tab.textContent = work.title ? work.title.split(" (")[0] : `作品 ${i + 1}`;
+      tab.addEventListener("click", () => renderSlide(i));
+      tabsEl.appendChild(tab);
+    });
+  }
+
+  renderSlide(0);
+}
+
+/**
+ * 実績一覧を Steam ストアリスト行として描画する
  */
 function renderWorks() {
   listEl.textContent = "";
@@ -638,127 +796,64 @@ function renderWorks() {
     return;
   }
 
-  if (sidebarWorks) {
-    const heading = document.createElement("p");
-    heading.className = "sidebar-works-label";
-    heading.textContent = "工程図ショートカット";
-    sidebarWorks.appendChild(heading);
-
-    const navList = document.createElement("div");
-    navList.className = "sidebar-works-list";
-    worksList.forEach((work) => {
-      const linkBtn = document.createElement("button");
-      linkBtn.type = "button";
-      linkBtn.className = "sidebar-work-btn";
-      linkBtn.textContent = work.title || "無題の作品";
-      linkBtn.addEventListener("click", () => showDetail(work));
-      navList.appendChild(linkBtn);
-    });
-    sidebarWorks.appendChild(navList);
-    sidebarWorks.hidden = false;
-  }
+  renderFeaturedStage(worksList);
 
   worksList.forEach((work, index) => {
     const isFeatured = index === 0;
     const board = document.createElement("article");
-    board.className = isFeatured ? "roadmap-board is-featured" : "roadmap-board";
+    board.className = "roadmap-board work-capsule-row";
     board.dataset.workIndex = String(index);
 
-    const ns = "http://www.w3.org/2000/svg";
-    const wireSvg = document.createElementNS(ns, "svg");
-    wireSvg.setAttribute("class", "roadmap-wires");
-    wireSvg.setAttribute("aria-hidden", "true");
-    board.appendChild(wireSvg);
-
-    // 列1：個別の石ノード（箱に閉じ込めない独立した素材粒）
-    const col1 = document.createElement("div");
-    col1.className = "roadmap-col roadmap-materials-col";
-    const techs = Array.isArray(work.tech) ? work.tech.slice(0, 5) : [];
-    techs.forEach((t) => {
-      const orb = document.createElement("span");
-      orb.className = "craft-node material-orb";
-      orb.dataset.step = "1";
-      orb.textContent = t;
-      col1.appendChild(orb);
-    });
-
-    // 列2：線に寄り添う裸のメモ書き（きっかけ ＋ 壁と突破）
-    const col2 = document.createElement("div");
-    col2.className = "roadmap-col roadmap-process-col";
-    const extracted = extractCraftNodes(work);
-
-    const purposeNode = document.createElement("div");
-    purposeNode.className = "craft-node node-memo";
-    purposeNode.dataset.step = "2";
-    const purposeTag = document.createElement("span");
-    purposeTag.className = "node-memo-label";
-    purposeTag.textContent = "きっかけ";
-    const purposeText = createTextParagraph(extracted.purpose);
-    purposeText.className = "node-memo-text";
-    purposeNode.append(purposeTag, purposeText);
-
-    const breakNode = document.createElement("div");
-    breakNode.className = "craft-node node-memo is-breakthrough";
-    breakNode.dataset.step = "2";
-    const breakTag = document.createElement("span");
-    breakTag.className = "node-memo-label";
-    breakTag.textContent = "壁と突破";
-    const breakTitle = createTextParagraph(extracted.breakthroughTitle);
-    breakTitle.className = "node-memo-title";
-    const breakText = createTextParagraph(extracted.breakthroughBody);
-    breakText.className = "node-memo-text";
-    breakNode.append(breakTag, breakTitle, breakText);
-
-    col2.append(purposeNode, breakNode);
-
-    // 列3：高レイヤー到達点（近代的な実機画面＋飛び出す見出し）
-    const col3 = document.createElement("div");
-    col3.className = "roadmap-col";
-    const artNode = document.createElement("div");
-    artNode.className = "craft-node node-artifact";
-    artNode.dataset.step = "3";
-
+    const mediaCol = document.createElement("div");
+    mediaCol.className = "work-capsule-media";
     const thumb = createWorkThumbnail(work, isFeatured);
     thumb.addEventListener("click", () => showDetail(work));
+    mediaCol.appendChild(thumb);
 
-    const artMeta = document.createElement("div");
-    artMeta.className = "work-artifact-meta";
-    const genreTag = document.createElement("span");
-    genreTag.className = "work-genre-tag";
-    genreTag.textContent = work.genre || "制作実績";
-    artMeta.appendChild(genreTag);
-
-    if (isFeatured) {
-      const featuredBadge = document.createElement("span");
-      featuredBadge.className = "work-featured-label";
-      featuredBadge.textContent = "代表作";
-      artMeta.appendChild(featuredBadge);
-    }
+    const bodyCol = document.createElement("div");
+    bodyCol.className = "work-capsule-body";
 
     const title = document.createElement("h3");
     title.className = "work-title";
     title.textContent = work.title || "無題の作品";
+    title.addEventListener("click", () => showDetail(work));
 
     const summary = createTextParagraph(work.summary || "");
     summary.className = "work-summary";
 
-    const actions = document.createElement("div");
-    actions.className = "work-card-actions";
+    const techLine = document.createElement("div");
+    techLine.className = "work-tech-line";
+    const techs = Array.isArray(work.tech) ? work.tech.slice(0, 5) : [];
+    techs.forEach((t) => {
+      const chip = document.createElement("span");
+      chip.className = "material-orb work-tech-item";
+      chip.textContent = t;
+      techLine.appendChild(chip);
+    });
+
+    bodyCol.append(title, summary, techLine);
+
+    const sideCol = document.createElement("div");
+    sideCol.className = "work-capsule-side";
+
+    const genreTag = document.createElement("span");
+    genreTag.className = "work-genre-tag";
+    genreTag.textContent = work.genre || "制作実績";
+
+    const periodTag = document.createElement("span");
+    periodTag.className = "work-period-tag";
+    periodTag.textContent = work.period || "";
+
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "btn-primary";
-    btn.textContent = "詳しい工程を開く";
+    btn.className = "btn-secondary";
+    btn.textContent = "詳細を見る";
     btn.addEventListener("click", () => showDetail(work));
-    actions.appendChild(btn);
 
-    artNode.append(thumb, artMeta, title, summary, actions);
-    col3.appendChild(artNode);
-
-    board.append(col1, col2, col3);
+    sideCol.append(genreTag, periodTag, btn);
+    board.append(mediaCol, bodyCol, sideCol);
     listEl.appendChild(board);
   });
-
-  requestAnimationFrame(initRoadmapAnimations);
 }
 
 /**

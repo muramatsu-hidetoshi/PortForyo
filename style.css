@@ -1,91 +1,46 @@
-/* ==========================================================================
-   質感テーマ: evolution (乾いた石肌→科学) / stone (石板・無彩色) / lab (岩肌ダーク)
-   ========================================================================== */
-:root,
-:root[data-world-style="evolution"] {
-  --bg: #e4e6e1;
-  --surface: #dce0d9;
-  --surface-subtle: #d1d6ce;
-  --text: #1b1f1c;
-  --text-muted: #505752;
-  --stone-border: #3e4540;
-  --stone-accent: #157a5c;
-  --bronze-bg: #1f2421;
-  --bronze-border: #9c6b2f;
-  --bronze-accent: #c98a3a;
-  --future-bg: #0d1614;
-  --future-surface: #13211e;
-  --future-text: #eaf6f2;
-  --future-muted: #8eb5a9;
-  --future-border: rgba(21, 122, 92, 0.55);
-  --future-accent: #10b981;
-  --future-glow: #34d399;
-  --line: rgba(27, 31, 28, 0.2);
-  --accent: #157a5c;
-  --accent-contrast: #f4f7f5;
-  --modal-bg: #edf0eb;
-  --modal-text: #1b1f1c;
-  --modal-muted: #505752;
-  --modal-subtle: #dfe4dc;
-  --font-main: "Zen Kaku Gothic Antique", "Hiragino Kaku Gothic ProN", sans-serif;
-}
+/* Hallmark · built: 2026-12-19 · redesign: full · theme: stone (by request) · genre: editorial · hero: Stage */
+/* Critique: 項目ごとの枠線・左縦棒・図解SVG・矢印装飾を廃し、石板無彩色の上で余白とタイポグラフィ、実機ビジュアルの対比だけで組む */
 
-:root[data-world-style="stone"] {
+:root,
+:root[data-world-style="stone"],
+:root[data-world-style="evolution"],
+:root[data-world-style="lab"] {
   --bg: #e8eae6;
   --surface: #dfe2dc;
   --surface-subtle: #d5d9d2;
   --text: #181b19;
   --text-muted: #4f5551;
-  --stone-border: #3b403c;
+  --stone-border: rgba(24, 27, 25, 0.22);
   --stone-accent: #157a5c;
   --bronze-bg: #dfe2dc;
   --bronze-border: #6f5b3e;
   --bronze-accent: #157a5c;
-  --future-bg: #1b201e;
-  --future-surface: #232a27;
+  --future-bg: #161b18;
+  --future-surface: #1e2521;
   --future-text: #ebefec;
   --future-muted: #a1aba6;
-  --future-border: #4e635a;
-  --future-accent: #22c55e;
-  --future-glow: #34d399;
-  --line: rgba(24, 27, 25, 0.22);
+  --future-border: rgba(24, 27, 25, 0.2);
+  --future-accent: #157a5c;
+  --future-glow: #157a5c;
+  --line: rgba(24, 27, 25, 0.14);
   --accent: #157a5c;
   --accent-contrast: #f4f7f5;
-  --modal-bg: #eff1ed;
+  --accent-soft: rgba(21, 122, 92, 0.08);
+  --accent-border: rgba(21, 122, 92, 0.35);
+  --modal-bg: #f1f3ef;
   --modal-text: #181b19;
   --modal-muted: #4f5551;
-  --modal-subtle: #e2e5df;
-}
-
-:root[data-world-style="lab"] {
-  --bg: #15181a;
-  --surface: #1e2226;
-  --surface-subtle: #262b30;
-  --text: #e6e8e5;
-  --text-muted: #98a09c;
-  --stone-border: #373e44;
-  --stone-accent: #22c55e;
-  --bronze-bg: #1a1d20;
-  --bronze-border: #9e6e36;
-  --bronze-accent: #d4883a;
-  --future-bg: #101514;
-  --future-surface: #17201e;
-  --future-text: #ecfdf5;
-  --future-muted: #8fb8a4;
-  --future-border: rgba(34, 197, 94, 0.48);
-  --future-accent: #22c55e;
-  --future-glow: #4ade80;
-  --line: rgba(230, 232, 229, 0.16);
-  --accent: #22c55e;
-  --accent-contrast: #07140c;
-  --modal-bg: #1b1f23;
-  --modal-text: #e6e8e5;
-  --modal-muted: #9ca39f;
-  --modal-subtle: #24292e;
+  --modal-subtle: #e4e7e1;
+  --border: rgba(24, 27, 25, 0.16);
+  --border-width: 1px;
+  --radius: 4px;
+  --font-main: "Zen Kaku Gothic Antique", "Hiragino Kaku Gothic ProN", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 * {
@@ -95,18 +50,18 @@ html {
 body {
   margin: 0;
   width: 100%;
+  overflow-x: clip;
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-main);
-  font-size: 15.5px;
-  line-height: 1.9;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  font-size: 16px;
+  line-height: 1.85;
 }
 
 .page-shell {
-  max-width: 1320px;
+  max-width: 1260px;
   margin: 0 auto;
-  padding: clamp(20px, 4vw, 52px) clamp(16px, 3.5vw, 44px) 84px;
+  padding: clamp(20px, 3.5vw, 44px) clamp(18px, 4vw, 48px) 84px;
 }
 
 a {
@@ -121,38 +76,38 @@ button {
   cursor: pointer;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 /* ==========================================================================
-   序章ヘッダー（石の世界：枠や影を排した裸の組版）
+   コンパクトヘッダー
    ========================================================================== */
 .site-header {
-  padding: 0 0 clamp(28px, 4vw, 44px);
-  margin-bottom: clamp(48px, 6vw, 76px);
-  border-bottom: 2px solid var(--stone-border);
+  padding-bottom: clamp(20px, 3vw, 28px);
+  margin-bottom: clamp(28px, 4vw, 44px);
+  border-bottom: 1px solid var(--line);
 }
 
 .header-top-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px 24px;
-  padding-bottom: 14px;
-  margin-bottom: 28px;
-  border-bottom: 1px dashed var(--line);
+  gap: 16px 28px;
+  margin-bottom: 14px;
 }
 
-.era-badge {
-  display: inline-block;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--stone-accent);
+.header-identity {
+  min-width: 0;
 }
 
 .page-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 22px;
+  gap: 8px 24px;
+  padding-top: 6px;
 }
 
 .page-nav a {
@@ -160,57 +115,77 @@ button {
   font-size: 0.92rem;
   font-weight: 700;
   color: var(--text-muted);
+  padding-bottom: 3px;
   border-bottom: 2px solid transparent;
-  padding-bottom: 2px;
-  transition: color 0.18s ease, border-color 0.18s ease;
+  transition: color 0.16s ease, border-color 0.16s ease;
 }
 
 .page-nav a:hover {
   color: var(--text);
-  border-bottom-color: var(--stone-accent);
-}
-
-.header-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
-  gap: 24px 48px;
-  align-items: end;
+  border-bottom-color: var(--accent);
 }
 
 .site-header h1 {
-  margin: 0 0 10px;
-  font-size: clamp(2.3rem, 4.8vw, 3.6rem);
+  margin: 0 0 4px;
+  font-size: clamp(2rem, 3.8vw, 2.85rem);
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.05em;
+  line-height: 1.12;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .profile-name-sub {
   display: block;
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 0.38em;
   font-weight: 700;
-  letter-spacing: 0.14em;
   color: var(--text-muted);
 }
 
 .profile-role {
-  margin: 0 0 16px;
-  font-size: 0.92rem;
+  margin: 0;
+  font-size: 0.9rem;
   font-weight: 700;
-  color: var(--stone-accent);
+  color: var(--accent);
+}
+
+.header-sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 24px;
 }
 
 .profile-bio {
-  margin: 0 0 20px;
-  max-width: 44em;
+  margin: 0;
+  max-width: 56ch;
+  font-size: 0.94rem;
   color: var(--text-muted);
+}
+
+.btn-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 20px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  border-radius: var(--radius);
+  transition: opacity 0.16s ease;
+}
+
+.btn-solid:hover {
+  opacity: 0.88;
 }
 
 .profile-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 20px;
+  gap: 10px 18px;
 }
 
 .profile-links[hidden] {
@@ -221,75 +196,212 @@ button {
   text-decoration: none;
   font-size: 0.88rem;
   font-weight: 700;
-  border-bottom: 1.5px solid var(--stone-border);
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--stone-border);
   padding-bottom: 2px;
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .profile-links a:hover {
-  color: var(--stone-accent);
-  border-bottom-color: var(--stone-accent);
-}
-
-.sidebar-works {
-  padding-left: 18px;
-  border-left: 2px solid var(--stone-border);
-}
-
-.sidebar-works[hidden] {
-  display: none;
-}
-
-.sidebar-works-label {
-  margin: 0 0 8px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.sidebar-works-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-}
-
-.sidebar-work-btn {
-  font-size: 0.9rem;
-  font-weight: 700;
   color: var(--text);
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 2px;
-}
-
-.sidebar-work-btn:hover {
-  color: var(--stone-accent);
-  border-bottom-color: var(--stone-accent);
+  border-bottom-color: var(--accent);
 }
 
 /* ==========================================================================
-   セクション見出し
+   Steam ストア風 注目作品ステージ
+   ========================================================================== */
+.featured-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 18px;
+}
+
+.featured-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.featured-tab-btn {
+  padding: 6px 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background-color: var(--surface);
+  border: 1px solid var(--stone-border);
+  border-radius: var(--radius);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.featured-tab-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.featured-tab-btn[aria-selected="true"] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.steam-featured-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  background-color: var(--surface);
+  border: 1px solid var(--stone-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.steam-featured-stage[hidden] {
+  display: none;
+}
+
+.steam-stage-main {
+  min-width: 0;
+  background-color: var(--future-bg);
+}
+
+.steam-stage-media-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+.hover-preview-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.is-video-playing .hover-preview-video {
+  opacity: 1;
+}
+
+.steam-stage-main-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: 100%;
+  object-fit: cover;
+}
+
+.steam-stage-info {
+  min-width: 0;
+  padding: clamp(18px, 2.5vw, 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.steam-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.steam-stage-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.steam-sub-thumbs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.steam-sub-thumb {
+  padding: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 2px;
+  border: 2px solid transparent;
+  background-color: var(--future-bg);
+  opacity: 0.72;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.steam-sub-thumb:hover,
+.steam-sub-thumb.is-active {
+  opacity: 1;
+  border-color: var(--accent);
+}
+
+.steam-sub-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.steam-stage-summary {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.steam-stage-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.steam-stage-tag {
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background-color: var(--bg);
+  border: 1px solid var(--stone-border);
+  border-radius: 3px;
+  color: var(--text-muted);
+}
+
+.steam-stage-actions {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* ==========================================================================
+   セクション見出し（飾り線なし・タイポグラフィの重みだけで見せる）
    ========================================================================== */
 .section {
-  margin-bottom: clamp(72px, 9vw, 120px);
+  margin-bottom: clamp(72px, 10vw, 128px);
 }
 
 .section-head {
-  margin-bottom: 36px;
+  margin-bottom: clamp(28px, 4vw, 44px);
 }
 
 .section-title {
   margin: 0 0 8px;
-  padding-left: 14px;
-  border-left: 5px solid var(--stone-accent);
-  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
   font-weight: 700;
   line-height: 1.2;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .section-lead {
   margin: 0;
   max-width: 56ch;
-  font-size: 0.94rem;
+  font-size: 0.95rem;
   color: var(--text-muted);
 }
 
@@ -300,11 +412,11 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 0;
-  margin-bottom: 28px;
-  border-top: 1px solid var(--future-accent);
-  border-bottom: 1px solid var(--future-accent);
-  font-size: 0.88rem;
+  padding: 10px 0;
+  margin-bottom: 32px;
+  border-top: 1px solid var(--accent);
+  border-bottom: 1px solid var(--accent);
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
@@ -313,239 +425,56 @@ button {
 }
 
 .filter-clear-btn {
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 700;
   border-bottom: 1px solid var(--stone-border);
 }
 
 /* ==========================================================================
-   Dr.STONE 風クラフト工程図（箱を排した裸の図解ツリー）
+   作品一覧（Steam ストアリスト行）
    ========================================================================== */
-.roadmap-list {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(36px, 5vw, 56px);
-}
-
-.roadmap-board {
-  position: relative;
+.works-capsule-list {
   display: grid;
-  grid-template-columns: minmax(140px, 0.65fr) minmax(210px, 1fr) minmax(260px, 1.35fr);
-  gap: 24px clamp(20px, 3vw, 44px);
+}
+
+.work-capsule-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) auto;
+  gap: 16px clamp(18px, 3vw, 32px);
   align-items: center;
-  padding: clamp(20px, 3vw, 34px);
+  padding: 18px 14px;
+  border-top: 1px solid var(--line);
+  transition: background-color 0.15s ease, opacity 0.25s ease;
+}
+
+.work-capsule-row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.work-capsule-row:hover {
   background-color: var(--surface);
-  border: 1.5px solid var(--stone-border);
-  transition: opacity 0.25s ease, border-color 0.25s ease;
 }
 
-.roadmap-board::before,
-.roadmap-board::after {
-  content: "";
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  pointer-events: none;
-  z-index: 3;
+.work-capsule-row.is-dimmed {
+  opacity: 0.22;
 }
 
-.roadmap-board::before {
-  top: -2px;
-  left: -2px;
-  border-top: 3px solid var(--stone-accent);
-  border-left: 3px solid var(--stone-accent);
+.work-capsule-row.is-matched .work-title {
+  color: var(--accent);
 }
 
-.roadmap-board::after {
-  right: -2px;
-  bottom: -2px;
-  border-right: 3px solid var(--future-accent);
-  border-bottom: 3px solid var(--future-accent);
-}
-
-.roadmap-board:last-child {
-  border-bottom: 1.5px solid var(--stone-border);
-}
-
-.roadmap-board.is-dimmed {
-  opacity: 0.2;
-  filter: grayscale(0.8);
-}
-
-.roadmap-board.is-matched .work-title {
-  color: var(--future-glow);
-}
-
-/* SVG 接続線レイヤー */
-.roadmap-wires {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  overflow: visible;
-}
-
-.roadmap-wire-base {
-  fill: none;
-  stroke: var(--stone-accent);
-  stroke-opacity: 0.22;
-  stroke-width: 1.5;
-}
-
-.roadmap-wire-flow {
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linecap: square;
-  stroke-linejoin: round;
-  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.roadmap-wire-dot {
-  transition: opacity 0.35s ease;
-  opacity: 0;
-}
-
-.roadmap-board.is-wired .roadmap-wire-dot {
-  opacity: 1;
-}
-
-/* 各ノード共通 */
-.roadmap-col {
-  position: relative;
-  z-index: 2;
+.work-capsule-media,
+.work-capsule-body {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.roadmap-materials-col {
-  gap: 12px;
-  align-items: flex-start;
-}
-
-.craft-node {
-  position: relative;
-  opacity: 0;
-  transform: scale(0.97);
-  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.roadmap-board.is-wired .craft-node[data-step="1"] {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.05s;
-}
-
-.roadmap-board.is-wired .craft-node[data-step="2"] {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.28s;
-}
-
-.roadmap-board.is-wired .craft-node[data-step="3"] {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.52s;
-}
-
-/* 第1段階：個別の石・鉱石素材ノード */
-.material-orb {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 5px 12px 5px 9px;
-  font-size: 0.83rem;
-  font-weight: 700;
-  color: var(--text);
-  border: 1px solid var(--stone-border);
-  background-color: var(--surface-subtle);
-}
-
-.material-orb:nth-child(even) {
-  margin-left: 14px;
-}
-
-.material-orb::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  transform: rotate(45deg);
-  background-color: var(--stone-accent);
-  flex-shrink: 0;
-}
-
-.material-orb.is-highlighted {
-  color: var(--future-accent);
-  border-color: var(--future-accent);
-  background-color: var(--bg);
-}
-
-.material-orb.is-highlighted::before {
-  background-color: var(--future-accent);
-  border-color: var(--future-glow);
-  box-shadow: 0 0 8px var(--future-glow);
-}
-
-/* 第2段階：実験・突破ログ */
-.roadmap-process-col {
-  gap: 16px;
-}
-
-.node-memo {
-  padding: 10px 14px;
-  border-left: 3px solid var(--bronze-border);
-  background-color: var(--bg);
-  color: var(--text);
-}
-
-.node-memo.is-breakthrough {
-  margin-left: 14px;
-  border-left-color: var(--stone-accent);
-}
-
-.node-memo-label {
-  display: block;
-  margin-bottom: 2px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--bronze-accent);
-  letter-spacing: 0.06em;
-}
-
-.node-memo.is-breakthrough .node-memo-label {
-  color: var(--stone-accent);
-}
-
-.node-memo-title {
-  margin: 0 0 3px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.node-memo-text {
-  margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.75;
-  color: var(--text-muted);
-}
-
-/* 第3段階：高レイヤー到達点（近代的な実機画面＋飛び出す見出し） */
-.node-artifact {
-  position: relative;
 }
 
 .work-thumb {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  margin-bottom: 14px;
   overflow: hidden;
+  border-radius: var(--radius);
   background-color: var(--future-bg);
-  border: 2px solid var(--stone-border);
   cursor: pointer;
 }
 
@@ -555,10 +484,10 @@ button {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.node-artifact:hover .work-thumb img {
+.work-capsule-row:hover .work-thumb img {
   transform: scale(1.03);
 }
 
@@ -568,86 +497,80 @@ button {
   display: grid;
   place-items: center;
   color: var(--future-muted);
-  font-size: 0.86rem;
-}
-
-.work-artifact-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 6px;
+  font-size: 0.84rem;
 }
 
 .work-genre-tag {
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--future-accent);
-  letter-spacing: 0.06em;
+  color: var(--accent);
 }
 
-.work-featured-label {
-  padding: 1px 8px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  background-color: var(--future-accent);
-  color: #061310;
-}
-
-.work-title {
-  margin: 0 0 8px;
-  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--text);
-  transition: color 0.18s ease;
-}
-
-.node-artifact:hover .work-title {
-  color: var(--future-accent);
-}
-
-.work-summary {
-  margin: 0 0 14px;
-  font-size: 0.9rem;
-  line-height: 1.8;
+.work-period-tag {
+  font-size: 0.82rem;
   color: var(--text-muted);
 }
 
-.work-card-actions {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 0 3px;
-  font-size: 0.9rem;
+.work-title {
+  margin: 0 0 6px;
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
   font-weight: 700;
+  line-height: 1.28;
   color: var(--text);
-  border-bottom: 2px solid var(--future-accent);
-  transition: color 0.15s ease, gap 0.15s ease;
+  cursor: pointer;
+  overflow-wrap: break-word;
+  min-width: 0;
+  transition: color 0.16s ease;
 }
 
-.btn-primary::after {
-  content: "→";
-  color: var(--future-accent);
+.work-capsule-row:hover .work-title {
+  color: var(--accent);
 }
 
-.btn-primary:hover {
-  color: var(--future-accent);
-  gap: 13px;
+.work-summary {
+  margin: 0 0 10px;
+  max-width: 58ch;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.work-tech-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.work-tech-item {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.work-tech-item.is-highlighted {
+  color: var(--accent);
+}
+
+.work-capsule-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.work-capsule-side .btn-secondary {
+  margin-top: 6px;
 }
 
 .btn-secondary {
   padding: 6px 14px;
   font-size: 0.88rem;
   font-weight: 700;
-  background-color: var(--modal-subtle, var(--surface-subtle));
-  color: var(--modal-text, var(--text));
-  border: 1.5px solid var(--stone-border);
+  background-color: var(--modal-subtle);
+  color: var(--modal-text);
+  border: 1px solid var(--stone-border);
+  border-radius: var(--radius);
 }
 
 .btn-secondary:hover {
@@ -655,28 +578,30 @@ button {
 }
 
 /* ==========================================================================
-   素材一覧（技術スタック）
+   技術スタック（枠なしインデックス行）
    ========================================================================== */
-.skills-grid {
+.skills-index {
   display: grid;
-  gap: 16px;
 }
 
 .skill-group {
   display: grid;
-  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
   gap: 12px 24px;
-  padding: 18px 20px;
-  background-color: var(--surface);
-  border: 2px solid var(--stone-border);
-  align-items: start;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  align-items: baseline;
+}
+
+.skill-group:last-child {
+  border-bottom: 1px solid var(--line);
 }
 
 .skill-group h3 {
   margin: 0;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   font-weight: 700;
-  color: var(--text);
+  color: var(--text-muted);
 }
 
 .skill-badges {
@@ -689,12 +614,14 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
-  background-color: var(--bg);
-  border: 1.5px solid var(--stone-border);
+  padding: 5px 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--stone-border);
+  border-radius: var(--radius);
   color: var(--text);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 700;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .skill-badge.is-linkable {
@@ -702,54 +629,66 @@ button {
 }
 
 .skill-badge.is-linkable:hover {
-  border-color: var(--future-accent);
-  color: var(--stone-accent);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .skill-badge.is-linkable[aria-pressed="true"] {
-  background-color: var(--future-accent);
-  border-color: var(--future-accent);
-  color: #061310;
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .skill-icon {
-  font-size: 1.1em;
+  font-size: 1.05em;
 }
 
 .skill-icon-img {
-  width: 1.1em;
-  height: 1.1em;
+  width: 1.05em;
+  height: 1.05em;
   object-fit: contain;
 }
 
 .skill-period {
-  font-size: 0.76em;
+  font-size: 0.78em;
   color: var(--text-muted);
   padding-left: 6px;
   border-left: 1px solid var(--line);
 }
 
 .skill-badge.is-linkable[aria-pressed="true"] .skill-period {
-  color: #061310;
-  border-left-color: rgba(6, 19, 16, 0.35);
+  color: var(--accent-contrast);
+  border-left-color: rgba(255, 255, 255, 0.35);
 }
 
 /* ==========================================================================
-   記録・人物
+   経歴・プロフィール（2カラム・タイポグラフィ中心）
    ========================================================================== */
+.profile-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 48px clamp(32px, 5vw, 72px);
+  align-items: start;
+  margin-bottom: clamp(72px, 10vw, 128px);
+}
+
+.profile-band .section {
+  margin-bottom: 0;
+}
+
 .history-list {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  gap: 12px;
 }
 
 .history-list li {
-  padding: 14px 18px;
-  background-color: var(--surface);
-  border: 1.5px solid var(--stone-border);
-  border-left: 5px solid var(--stone-accent);
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.history-list li:last-child {
+  border-bottom: 1px solid var(--line);
 }
 
 .history-list p {
@@ -768,19 +707,20 @@ button {
 
 .inspector-panel {
   display: grid;
-  gap: 12px;
 }
 
 .inspector-group {
-  border: 1.5px solid var(--stone-border);
-  background-color: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.inspector-group:last-child {
+  border-bottom: 1px solid var(--line);
 }
 
 .inspector-header {
   list-style: none;
   cursor: pointer;
-  padding: 12px 16px;
-  background-color: var(--surface-subtle);
+  padding: 14px 0;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -794,35 +734,26 @@ button {
 
 .inspector-header::after {
   content: "開く";
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
-}
-
-.inspector-group[open] > .inspector-header {
-  border-bottom: 1.5px solid var(--stone-border);
 }
 
 .inspector-group[open] > .inspector-header::after {
   content: "閉じる";
-  color: var(--stone-accent);
+  color: var(--accent);
 }
 
 .about-list {
   margin: 0;
-  padding: 4px 16px;
+  padding: 0 0 14px;
 }
 
 .about-item {
-  padding: 12px 0;
-  border-bottom: 1px dashed var(--line);
+  padding: 10px 0;
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  gap: 6px 18px;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 4px 18px;
   align-items: baseline;
-}
-
-.about-item:last-child {
-  border-bottom: none;
 }
 
 .about-item dt {
@@ -839,15 +770,14 @@ button {
    フッター
    ========================================================================== */
 .site-footer {
-  margin-top: 56px;
-  padding-top: 20px;
-  border-top: 2px solid var(--stone-border);
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
 }
 
@@ -858,31 +788,10 @@ button {
   gap: 10px 18px;
 }
 
-.world-style-switcher {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.style-btn {
-  padding: 4px 10px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  border: 1.5px solid var(--stone-border);
-  background-color: var(--surface);
-  color: var(--text-muted);
-}
-
-.style-btn[aria-pressed="true"] {
-  background-color: var(--stone-accent);
-  border-color: var(--stone-accent);
-  color: var(--accent-contrast);
-}
-
 .footer-top {
   text-decoration: none;
   font-weight: 700;
-  border-bottom: 1.5px solid var(--stone-border);
+  border-bottom: 1px solid var(--stone-border);
 }
 
 /* ==========================================================================
@@ -1632,23 +1541,37 @@ button {
    レスポンシブ
    ========================================================================== */
 @media (max-width: 960px) {
-  .header-main {
+  .steam-featured-stage,
+  .profile-band {
     grid-template-columns: 1fr;
   }
 
-  .roadmap-board {
-    grid-template-columns: 1fr;
-    gap: 22px;
+  .work-capsule-row {
+    grid-template-columns: minmax(140px, 200px) minmax(0, 1fr);
   }
 
-  .material-orb:nth-child(even),
-  .node-memo.is-breakthrough {
-    margin-left: 0;
+  .work-capsule-side {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .work-capsule-side .btn-secondary {
+    margin-top: 0;
   }
 
   .skill-group {
     grid-template-columns: 1fr;
     gap: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .work-capsule-row {
+    grid-template-columns: 1fr;
+    padding: 16px 0;
   }
 }
 

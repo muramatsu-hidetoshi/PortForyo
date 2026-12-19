@@ -26,64 +26,72 @@
 </head>
 <body>
   <div class="page-shell">
-    <!-- 序章：石の世界 -->
     <header class="site-header">
       <div class="header-top-row">
-        <span class="era-badge">ゼロから組み上げる</span>
-        <nav class="page-nav" aria-label="ページ内目次">
-          <a href="#works">制作工程図</a>
-          <a href="#skills">手持ちの素材</a>
-          <a href="#history">記録</a>
-          <a href="#about">人物</a>
-        </nav>
-      </div>
-
-      <div class="header-main">
         <div class="header-identity">
           <h1 id="profile-name">村松 秀哉</h1>
           <p id="profile-role" class="profile-role">Game / Graphics Programmer</p>
-          <p id="profile-bio" class="profile-bio"></p>
-          <div id="profile-links" class="profile-links" hidden></div>
         </div>
-        <div id="sidebar-works" class="sidebar-works" hidden></div>
+        <nav class="page-nav" aria-label="ページ内目次">
+          <a href="#featured">注目作品</a>
+          <a href="#works">作品一覧</a>
+          <a href="#skills">技術スタック</a>
+          <a href="#history">経歴</a>
+          <a href="#about">プロフィール</a>
+        </nav>
+      </div>
+
+      <div class="header-sub-row">
+        <p id="profile-bio" class="profile-bio"></p>
+        <div id="profile-links" class="profile-links" hidden></div>
       </div>
     </header>
 
     <main>
-      <!-- クラフト工程図 -->
+      <!-- Steam 風 注目作品ステージ -->
+      <section id="featured" class="section section-featured">
+        <div class="section-head featured-head">
+          <h2 class="section-title">注目作品</h2>
+          <div id="featured-tabs" class="featured-tabs" role="tablist" aria-label="注目作品の切り替え"></div>
+        </div>
+        <div id="sidebar-works" class="steam-featured-stage" hidden></div>
+      </section>
+
+      <!-- 作品一覧（Steam ストアリスト行） -->
       <section id="works" class="section section-works">
         <div class="section-head">
-          <h2 class="section-title">制作工程図</h2>
-          <p class="section-lead">完成品だけでなく、使った素材と、ぶつかった壁・突破の繋がりごと並べています。</p>
+          <h2 class="section-title">作品一覧</h2>
+          <p class="section-lead">実機画面と、制作の中でぶつかった課題・解決の要点をまとめています。</p>
         </div>
         <div id="works-filter-status" class="works-filter-status" hidden></div>
-        <div id="works-list" class="roadmap-list">読み込み中...</div>
+        <div id="works-list" class="works-capsule-list">読み込み中...</div>
       </section>
 
-      <!-- 技術 -->
+      <!-- 技術スタック -->
       <section id="skills" class="section section-skills">
         <div class="section-head">
-          <h2 class="section-title">手持ちの素材</h2>
-          <p class="section-lead">押すと、上の工程図でその素材が繋がっている先が光ります。</p>
+          <h2 class="section-title">技術スタック</h2>
+          <p class="section-lead">技術名を押すと、使用している制作実績を絞り込んで確認できます。</p>
         </div>
-        <div id="skills-list" class="skills-grid"></div>
+        <div id="skills-list" class="skills-index"></div>
       </section>
 
-      <!-- 経歴 -->
-      <section id="history" class="section section-history">
-        <div class="section-head">
-          <h2 class="section-title">記録</h2>
-        </div>
-        <ul id="history-list" class="history-list"></ul>
-      </section>
+      <!-- 経歴・プロフィール（2カラム） -->
+      <div class="profile-band">
+        <section id="history" class="section section-history">
+          <div class="section-head">
+            <h2 class="section-title">経歴</h2>
+          </div>
+          <ul id="history-list" class="history-list"></ul>
+        </section>
 
-      <!-- 自分について -->
-      <section id="about" class="section section-about">
-        <div class="section-head">
-          <h2 class="section-title">人物</h2>
-        </div>
-        <div id="about-list" class="inspector-panel"></div>
-      </section>
+        <section id="about" class="section section-about">
+          <div class="section-head">
+            <h2 class="section-title">プロフィール</h2>
+          </div>
+          <div id="about-list" class="inspector-panel"></div>
+        </section>
+      </div>
 
       <footer class="site-footer">
         <div class="footer-meta">

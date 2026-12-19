@@ -149,7 +149,7 @@ const WORKS = [
     ],
     highlights: [],
     media: {
-      thumbnail: "assets/works/easly-engine/EaslyEngine.png",
+      thumbnail: "assets/works/easly-engine/Top.png",
       video: "assets/works/easly-engine/EaslyEngine紹介動画.mp4",
       comparisons: [
         {
@@ -160,7 +160,12 @@ const WORKS = [
           caption: "WorldStyle による画風切り替え比較（左右にドラッグして比較できます）"
         }
       ],
-      gallery: []
+      gallery: [
+        {
+          src: "assets/works/easly-engine/EaslyEngine.png",
+          caption: "EaslyEngine エディタ画面"
+        }
+      ]
     },
     links: [
       { label: "GitHub (amecomi)", url: "https://github.com/muramatsu-hidetoshi/DX11_Solo/tree/amecomi" }

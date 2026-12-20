@@ -312,6 +312,10 @@ button {
   object-fit: cover;
 }
 
+.steam-stage-placeholder {
+  aspect-ratio: 16 / 9;
+}
+
 .steam-stage-info {
   min-width: 0;
   padding: clamp(18px, 2.5vw, 28px);

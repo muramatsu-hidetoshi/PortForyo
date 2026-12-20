@@ -675,12 +675,19 @@ function renderFeaturedStage(worksList) {
     mainBtn.setAttribute("aria-label", `${work.title} の詳細を開く`);
     mainBtn.addEventListener("click", () => showDetail(work));
 
-    const mainImg = document.createElement("img");
-    mainImg.className = "steam-stage-main-img";
-    mainImg.src = previews[0] ? previews[0].src : "";
-    mainImg.alt = previews[0] ? previews[0].label : work.title || "制作実績";
-    mainBtn.appendChild(mainImg);
-    attachHoverVideoPreview(mainBtn, work.media && work.media.video);
+    if (previews[0]) {
+      const mainImg = document.createElement("img");
+      mainImg.className = "steam-stage-main-img";
+      mainImg.src = previews[0].src;
+      mainImg.alt = previews[0].label || work.title || "制作実績";
+      mainBtn.appendChild(mainImg);
+      attachHoverVideoPreview(mainBtn, work.media && work.media.video);
+    } else {
+      const placeholder = document.createElement("div");
+      placeholder.className = "work-thumb-placeholder steam-stage-placeholder";
+      placeholder.textContent = "Screenshot Coming Soon";
+      mainBtn.appendChild(placeholder);
+    }
     mainMediaWrap.appendChild(mainBtn);
 
     const infoPanel = document.createElement("div");
@@ -1134,6 +1141,10 @@ function renderDetailMedia(work) {
     };
   };
 
+  const galleryItems = Array.isArray(media.gallery)
+    ? media.gallery.filter((g) => g && isSafeUrl(g.src))
+    : [];
+
   if (isSafeUrl(media.video)) {
     const videoUrl = media.video.trim();
     const ytId = extractYouTubeId(videoUrl);
@@ -1192,9 +1203,6 @@ function renderDetailMedia(work) {
     });
   });
 
-  const galleryItems = Array.isArray(media.gallery)
-    ? media.gallery.filter((g) => g && isSafeUrl(g.src))
-    : [];
   galleryItems.forEach((g, idx) => {
     let removeSlide = () => {};
     const alt = g.caption || `${title} スクリーンショット ${idx + 1}`;

@@ -658,12 +658,19 @@ function collectWorkPreviewImages(work) {
 function renderFeaturedStage(worksList) {
   if (!sidebarWorks || worksList.length === 0) return;
   const tabsEl = document.getElementById("featured-tabs");
+  const featuredTitle = document.getElementById("featured-title");
   let activeWorkIndex = 0;
 
   const renderSlide = (index) => {
     activeWorkIndex = index;
     const work = worksList[index];
     sidebarWorks.textContent = "";
+
+    if (featuredTitle) {
+      const showFeaturedLabel = work.id === "easly-engine";
+      featuredTitle.classList.toggle("is-hidden", !showFeaturedLabel);
+      featuredTitle.setAttribute("aria-hidden", String(!showFeaturedLabel));
+    }
 
     const previews = collectWorkPreviewImages(work);
     const mainMediaWrap = document.createElement("div");

@@ -107,7 +107,7 @@ button {
 }
 
 .profile-avatar {
-  height: clamp(96px, 10.5vw, 132px);
+  height: clamp(120px, 15.75vw, 198px);
   width: auto;
   display: block;
   border-radius: var(--radius);
@@ -233,6 +233,16 @@ button {
   justify-content: space-between;
   gap: 12px 24px;
   margin-bottom: 18px;
+}
+
+.featured-head .section-title.is-hidden {
+  visibility: hidden;
+}
+
+@media (max-width: 640px) {
+  .featured-head .section-title.is-hidden {
+    display: none;
+  }
 }
 
 .featured-tabs {
@@ -857,6 +867,13 @@ button {
 .modal-title {
   margin: 0;
   font-size: 1.25rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.modal-header .btn-secondary {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .modal-body {

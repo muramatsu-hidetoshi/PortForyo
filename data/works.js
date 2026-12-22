@@ -150,7 +150,7 @@ const WORKS = [
     highlights: [],
     media: {
       thumbnail: "assets/works/easly-engine/Top.png",
-      video: "assets/works/easly-engine/EaslyEngine紹介動画.mp4",
+      // video: "assets/works/easly-engine/EaslyEngine紹介動画.mp4",
       comparisons: [
         {
           before: "assets/works/easly-engine/worldstyle-default.jpg",

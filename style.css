@@ -41,6 +41,7 @@
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
+  font-size: 18px;
 }
 
 * {
@@ -54,14 +55,14 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-main);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.85;
 }
 
 .page-shell {
-  max-width: 1260px;
+  max-width: min(1580px, 95vw);
   margin: 0 auto;
-  padding: clamp(20px, 3.5vw, 44px) clamp(18px, 4vw, 48px) 84px;
+  padding: clamp(20px, 3vw, 40px) clamp(16px, 2.2vw, 32px) 84px;
 }
 
 a {
@@ -143,7 +144,7 @@ button {
 
 .site-header h1 {
   margin: 0 0 4px;
-  font-size: clamp(2rem, 3.8vw, 2.85rem);
+  font-size: 2.5rem;
   font-weight: 700;
   line-height: 1.12;
   overflow-wrap: break-word;
@@ -160,7 +161,7 @@ button {
 
 .profile-role {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--accent);
 }
@@ -175,8 +176,8 @@ button {
 
 .profile-bio {
   margin: 0;
-  max-width: 56ch;
-  font-size: 0.94rem;
+  max-width: 58ch;
+  font-size: 1rem;
   color: var(--text-muted);
 }
 
@@ -343,7 +344,7 @@ button {
 
 .steam-stage-title {
   margin: 0;
-  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-size: 1.45rem;
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: break-word;
@@ -382,8 +383,8 @@ button {
 
 .steam-stage-summary {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.7;
+  font-size: 0.96rem;
+  line-height: 1.75;
   color: var(--text-muted);
 }
 
@@ -394,8 +395,8 @@ button {
 }
 
 .steam-stage-tag {
-  padding: 2px 8px;
-  font-size: 0.78rem;
+  padding: 3px 9px;
+  font-size: 0.85rem;
   font-weight: 700;
   background-color: var(--bg);
   border: 1px solid var(--stone-border);
@@ -421,7 +422,7 @@ button {
 
 .section-title {
   margin: 0 0 8px;
-  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-size: 2.1rem;
   font-weight: 700;
   line-height: 1.2;
   overflow-wrap: break-word;
@@ -430,8 +431,8 @@ button {
 
 .section-lead {
   margin: 0;
-  max-width: 56ch;
-  font-size: 0.95rem;
+  max-width: 60ch;
+  font-size: 1rem;
   color: var(--text-muted);
 }
 
@@ -469,10 +470,10 @@ button {
 
 .work-capsule-row {
   display: grid;
-  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(200px, 300px) minmax(0, 1fr) auto;
   gap: 16px clamp(18px, 3vw, 32px);
   align-items: center;
-  padding: 18px 14px;
+  padding: 20px 14px;
   border-top: 1px solid var(--line);
   transition: background-color 0.15s ease, opacity 0.25s ease;
 }
@@ -531,19 +532,19 @@ button {
 }
 
 .work-genre-tag {
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--accent);
 }
 
 .work-period-tag {
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
 }
 
 .work-title {
   margin: 0 0 6px;
-  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  font-size: 1.4rem;
   font-weight: 700;
   line-height: 1.28;
   color: var(--text);
@@ -559,20 +560,20 @@ button {
 
 .work-summary {
   margin: 0 0 10px;
-  max-width: 58ch;
-  font-size: 0.9rem;
-  line-height: 1.7;
+  max-width: 60ch;
+  font-size: 0.96rem;
+  line-height: 1.75;
   color: var(--text-muted);
 }
 
 .work-tech-line {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 6px 14px;
 }
 
 .work-tech-item {
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   font-weight: 700;
   color: var(--text-muted);
 }
@@ -629,7 +630,7 @@ button {
 
 .skill-group h3 {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--text-muted);
 }
@@ -644,12 +645,12 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: 6px 13px;
   background-color: var(--surface);
   border: 1px solid var(--stone-border);
   border-radius: var(--radius);
   color: var(--text);
-  font-size: 0.86rem;
+  font-size: 0.94rem;
   font-weight: 700;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
@@ -847,7 +848,7 @@ button {
   color: var(--modal-text, var(--text));
   border: 2px solid var(--stone-border);
   width: 100%;
-  max-width: min(1240px, 95vw);
+  max-width: min(1520px, 96vw);
   max-height: 92vh;
   display: flex;
   flex-direction: column;
@@ -877,7 +878,7 @@ button {
 }
 
 .modal-body {
-  padding: 22px;
+  padding: 24px clamp(20px, 3vw, 40px);
   overflow-y: auto;
 }
 
@@ -891,8 +892,7 @@ button {
 
 .detail-summary {
   margin: 0 0 24px;
-  max-width: 64ch;
-  font-size: 1rem;
+  font-size: 1.02rem;
 }
 
 .detail-block {
@@ -903,13 +903,12 @@ button {
   margin: 0 0 12px;
   padding-bottom: 6px;
   border-bottom: 1.5px solid var(--stone-border);
-  font-size: 1.05rem;
+  font-size: 1.08rem;
 }
 
 .detail-block p,
 .detail-block ul {
   margin: 0;
-  max-width: 64ch;
   line-height: 1.9;
 }
 

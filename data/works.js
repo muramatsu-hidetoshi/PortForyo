@@ -115,6 +115,12 @@ const WORKS = [
             title: "つまずいたところ③：調整のたびにやり直し",
             body: "数字を1つ変えるたびにゲームを起動し直すのが地味につらくて、待つほどやる気も落ちました。そこで ImGui の上に専用ツール「JuiceStudio」を自分で作りました。スライダーで調整してすぐ試し、JSON ファイルにプリセットとして保存するところまでエディタの中でぜんぶできます。新しくファイルやコードを足さなくても自分好みの「ジュース」を作れて、コードからでもエディタからでも簡単に呼べて何度でも使えます。演出づくりに時間を取られずほかの作業に集中できるのでかなり楽になりました。"
           }
+        ],
+        gallery: [
+          {
+            src: "assets/works/easly-engine/JuiceStdio.png",
+            caption: "JuiceStudio（演出の調整・テスト再生・JSON 保存ツール）"
+          }
         ]
       },
       {
@@ -164,6 +170,26 @@ const WORKS = [
         {
           src: "assets/works/easly-engine/EaslyEngine.png",
           caption: "EaslyEngine エディタ画面"
+        },
+        {
+          src: "assets/works/easly-engine/WorldStyle.png",
+          caption: "WorldStyle エディタ画面"
+        },
+        {
+          src: "assets/works/easly-engine/JuiceStdio.png",
+          caption: "JuiceStudio エディタ画面"
+        },
+        {
+          src: "assets/works/easly-engine/TimeLine.png",
+          caption: "タイムライン＆カットシーンエディタ"
+        },
+        {
+          src: "assets/works/easly-engine/ShaderGrafh.png",
+          caption: "ShaderGraph ノードエディタ"
+        },
+        {
+          src: "assets/works/easly-engine/VFX.png",
+          caption: "VFXGraph エディタ"
         }
       ]
     },
@@ -271,31 +297,7 @@ const WORKS = [
     title: "LightingSimulation (DirectX 11)",
     genre: "シミュレーション",
     summary: "リアルタイムで複数のライトを組み合わせて検証できるライティング実験ツールです。",
-    tech: [
-      "C++20",
-      "DirectX 11",
-      "HLSL (SM 5.0)",
-      "Compute Shader",
-      "MRT",
-      "Clustered Shading",
-      "Frustum Culling",
-      "Split-Sum IBL",
-      "PBR / 2.5D Toon",
-      "SSAO",
-      "SSR",
-      "Volumetric Fog",
-      "Bloom",
-      "ACES ToneMap",
-      "SMAA",
-      "CSM",
-      "Forward 半透明",
-      "GPU Profiler",
-      "Undo / Redo",
-      "Dear ImGui",
-      "ImGuizmo",
-      "Assimp",
-      "JSON (nlohmann)"
-    ],
+    tech: ["C++20", "DirectX 11", "HLSL", "Dear ImGui", "ImGuizmo", "Assimp", "JSON (nlohmann)"],
     period: "2026.08 - 現在",
     teamSize: "個人制作",
     // frameTime: {
